@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Casa</title>
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b1c2ca">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Casa">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--b:#b1c2ca;--ink:#421115;--pale:#e1e1bd;--line:rgba(66,17,21,.3)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--b);color:var(--ink);font:500 17px/1.4 "Familjen Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top,0) 0 calc(84px + env(safe-area-inset-bottom,0px))}
+html{scroll-padding-bottom:160px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(40px,12vw,56px);line-height:.95;letter-spacing:-.03em;font-weight:700}
+h2{font-size:25px;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+h3{font-size:18px;font-weight:700}
+small,.s{font-size:15px;font-weight:500}
+button,input,select{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;border:0;background:none;min-height:44px;padding:8px 14px;font-weight:700}
+input,select{width:100%;color:var(--ink);min-height:48px;padding:10px 12px;border:0;background:var(--pale);-webkit-appearance:none;appearance:none}
+input::placeholder{color:#6a4a50;opacity:1}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:inherit;font-weight:700;text-underline-offset:3px}
+label{display:grid;gap:4px;font-size:15px;font-weight:600}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 16px 0;max-width:712px;margin:auto}
+.bar button{padding:8px 0}.bar #back{width:44px;font-size:24px;line-height:1;text-align:left}
+#lf{display:grid;gap:12px;width:min(100%,320px)}
+main{max-width:712px;margin:auto}
+.logo{display:block;width:100%;height:auto;color:var(--pale)}
+.top{padding:14px 28px 24px;display:grid;gap:8px}
+.sea{margin:0 12px;padding:20px 16px 28px;display:grid;gap:28px;align-content:start;min-height:52vh}
+.sea>section{display:grid;gap:12px}
+.sq{background:var(--ink);color:var(--pale);padding:18px 16px 16px;display:grid;gap:12px}
+#v-inicio .sea{margin-top:112px;padding-top:0}
+#v-inicio .sq{margin:-112px auto 0;width:min(100%,420px)}
+.sq input:not(.big){background:none;color:var(--pale);box-shadow:inset 0 0 0 2px var(--pale);color-scheme:dark}.sq input:not(.big)::placeholder{color:rgba(225,225,189,.75)}
+.sq .big{background:none;border-bottom:3px solid var(--pale);color:var(--pale);font-size:58px;font-weight:700;letter-spacing:-.04em;line-height:1;padding:0 0 4px;min-height:68px}
+.sq .big::placeholder{color:rgba(225,225,189,.6)}
+.go{background:var(--ink);color:var(--pale);width:100%;min-height:52px}
+.btn{display:grid;place-content:center;text-decoration:none}
+.go:disabled{opacity:.5}
+.line{box-shadow:inset 0 0 0 2px currentColor}
+.txt{padding:8px 4px;text-decoration:underline;text-underline-offset:3px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{box-shadow:inset 0 0 0 2px currentColor;padding:8px 13px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--pale)}
+.sq .go,.sq .seg [aria-pressed=true]{background:var(--pale);color:var(--ink);box-shadow:none}.sq :focus-visible{outline-color:var(--pale)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.list{display:grid;border-top:2px solid var(--ink)}
+.it{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:60px;width:100%;text-align:left;font-weight:500}
+.it .g{flex:1;overflow-wrap:anywhere}.it b{display:block;font-weight:700}
+.it .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ck{width:30px;height:30px;min-height:30px;flex:none;padding:0;box-shadow:inset 0 0 0 2px var(--ink);position:relative}
+.ck::before{content:"";position:absolute;inset:-8px}
+.ck[aria-checked=true]{background:var(--pale)}
+.ck[aria-checked=true]::after{content:"";position:absolute;left:10px;top:4px;width:8px;height:15px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(42deg)}
+.off b{text-decoration:line-through}.off{color:#5f3338}
+.x{padding:0;width:44px;flex:none;font-size:24px;line-height:1}
+.none{padding:6px 0}
+.new{background:var(--pale);padding:14px;display:grid;gap:10px}
+.sum{font-size:clamp(42px,13vw,60px);font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.meter{display:flex;height:22px;background:var(--pale)}.meter i{display:block}
+.key{display:grid;gap:4px}.key div{display:flex;gap:8px;align-items:center}.key i{width:14px;height:14px;flex:none}.key span:last-child{margin-left:auto;font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:0 16px}.links a{padding:8px 0;font-size:15px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal span{text-align:center;font-size:14px;font-weight:600}
+.cal button{padding:4px 0;min-height:50px;background:var(--pale);display:grid;place-content:center;justify-items:center;gap:3px;font-weight:600}
+.cal button.now{box-shadow:inset 0 0 0 3px var(--ink)}.cal button[aria-pressed=true]{background:var(--ink);color:var(--pale)}
+.cal u{display:flex;gap:3px;height:8px}.cal u i,.key i.w{width:9px;height:9px;background:currentColor;border:2px solid currentColor;border-radius:50%}.cal u i.k,.key i.k{background:none}
+.mo{display:flex;align-items:center;justify-content:space-between}.mo button{font-size:26px;width:48px;padding:0}
+.day{display:grid;gap:0}.day h3{padding:10px 0 6px;border-bottom:2px solid var(--ink)}
+details summary{cursor:pointer;font-weight:700;list-style:none}details p,details ul{margin:8px 0 0;font-size:16px}details ul{padding-left:18px}
+nav{position:fixed;inset:auto 0 0;background:var(--ink);padding-bottom:env(safe-area-inset-bottom,0);z-index:5}
+nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:712px;margin:auto}
+nav button{display:grid;align-content:center;justify-items:center;gap:3px;padding:9px 0 10px;color:var(--pale);text-decoration:none;font-size:14px;font-weight:600;position:relative}
+nav button:focus-visible{outline-color:var(--pale);outline-offset:-4px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+nav [aria-current=page]{background:var(--pale);color:var(--ink)}
+nav em{position:absolute;top:5px;left:calc(50% + 9px);background:var(--b);color:var(--ink);font:700 13px/18px inherit;font-style:normal;min-width:18px;text-align:center}
+dialog{border:0;background:var(--b);color:inherit;padding:20px 18px;width:min(94vw,460px);max-height:88vh;overflow:auto}
+dialog::backdrop{background:rgba(66,17,21,.6)}
+dialog form,dialog .f{display:grid;gap:12px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:var(--ink);color:var(--pale);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:9;min-height:56px;box-shadow:0 0 0 2px var(--pale)}
+#toast span{flex:1}#toast{pointer-events:none}#toast button{color:var(--pale);pointer-events:auto}
+#gate{padding:14vh 28px 40px;display:grid;gap:20px}
+#gate h1,#gate .seg{width:min(66vw,260px)}#gate .seg{display:grid;gap:10px}#gate .seg button{text-align:left;font-size:22px;padding:18px 24px;background:var(--ink);color:var(--pale);box-shadow:none}
+#gate button:disabled{opacity:.45;cursor:default}
+.mid{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.two>div{background:var(--pale);padding:12px}.two .mid{font-size:21px}
+#fx button{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:0;text-align:left;font-weight:500}#fx span{background:var(--pale);padding:8px 10px;font-size:14px}#fx b{display:block;font-size:17px}#fx small{grid-column:1/-1;font-size:14px;padding-top:4px}
+.cur button{min-height:40px;padding:6px 12px;font-size:15px}
+.src{opacity:.85}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 112px 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(min-width:620px){.sea{padding:28px 28px 36px}}
+</style>
+</head>
+<body>
+<div id="gate"><h1><svg class="logo" viewBox="165.5 206.5 181.9 205.0" role="img" aria-label="Casa"><g fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M176 392C173 350 172 316 174 290C200 262 229 236 257 214C286 236 314 260 338 286C341 320 340 352 337 384C306 386 262 385 228 386C226 352 232 316 256 315C282 315 285 356 283 404"/></g></svg></h1><p id="gmsg" role="status">Abrindo…</p><div class="seg" id="gwho" role="group" aria-label="Escolha a pessoa" hidden><button id="gh"></button><button id="gc"></button></div>
+<form id="lf" hidden><label for="le">E-mail<input id="le" type="email" autocomplete="username" required></label><label for="lp">Senha<input id="lp" type="password" autocomplete="current-password" required></label><p id="lm" role="alert"></p><button class="go">Entrar</button></form></div>
+
+<div id="app" hidden>
+<div class="bar"><span><button id="back" aria-label="Voltar pra escolher a pessoa">←</button><button id="meBtn"></button></span></div>
+<p id="warn" class="top" role="status" hidden></p>
+<main>
+<div id="v-inicio">
+  <div class="top"><h1 id="hi"></h1><p id="today"></p><div id="fx" hidden></div></div>
+  <div class="sea">
+    <form class="sq" id="qf" autocomplete="off">
+      <label for="qv">Paguei</label>
+      <input class="big" id="qv" inputmode="decimal" placeholder="R$ 0" aria-describedby="qp">
+      <div class="seg cur" id="qCur"></div>
+      <input id="qd" placeholder="Com o quê? (opcional)" aria-label="Com o quê" maxlength="80">
+      <div class="seg" id="qs"></div>
+      <p id="qp" class="s" aria-live="polite"></p>
+      <button class="go">Dividir</button>
+    </form>
+    <section id="hNew" hidden></section>
+    <section id="hBal"></section>
+    <section><h2>Hoje</h2><div id="hToday"></div></section>
+  </div>
+</div>
+
+<div id="v-casa" hidden>
+  <div class="top"><h1>Contas</h1><div class="seg subnav"></div></div>
+  <div class="sea"><section id="cBal"></section><section id="cList"></section></div>
+</div>
+
+<div id="v-minhas" hidden>
+  <div class="top"><h1>Contas</h1><div class="seg subnav"></div></div>
+  <div class="sea">
+    <section><div class="mo"><button id="mPrev" aria-label="Mês anterior">‹</button><h2 id="mName"></h2><button id="mNext" aria-label="Próximo mês">›</button></div>
+    <div id="mSum"></div></section>
+    <form class="sq" id="sf" autocomplete="off"><h2>Gasto só meu</h2>
+      <div class="row2"><input id="sv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor"><input id="sd" placeholder="Com o quê?" aria-label="Com o quê" maxlength="80"></div><div class="seg cur" id="sCur"></div><button class="go">Adicionar</button></form>
+    <section><h2>Contas de todo mês</h2><div id="mBills"></div>
+      <form id="bf" class="f" autocomplete="off" style="display:grid;gap:10px"><input id="bn" placeholder="Nome (ex.: celular)" aria-label="Nome da conta" maxlength="60"><div class="row2"><input id="bv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor da conta"><input id="bd" inputmode="numeric" placeholder="Vence dia" aria-label="Dia do vencimento" maxlength="2"></div><div class="seg cur" id="bCur"></div><button class="line">Adicionar conta fixa</button></form></section>
+    <section><h2>Gastos do mês</h2><div id="mSpend"></div></section>
+    <p class="s">Esta aba é só sua: a outra pessoa não vê estes gastos quando abre o app.</p>
+  </div>
+</div>
+
+<div id="v-economias" hidden>
+  <div class="top"><h1>Contas</h1><div class="seg subnav"></div></div>
+  <div class="sea">
+    <section id="vSum"></section>
+    <form class="sq" id="vf" autocomplete="off"><h2>Minhas economias</h2><div class="seg" id="vKind"></div><input class="big" id="vv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor"><div class="seg cur" id="vCur"></div><input id="vn" placeholder="Pra quê? (opcional)" aria-label="Pra quê" maxlength="80"><button class="go">Adicionar</button></form>
+    <section id="vList"></section>
+  </div>
+</div>
+
+<div id="v-mercado" hidden>
+  <div class="top"><h1>Listas</h1><div class="seg subnav"></div></div>
+  <div class="sea">
+    <form id="gf" autocomplete="off" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="gn" placeholder="Leite, ovos, sabão" aria-label="O que falta" maxlength="300"><button class="go" style="width:auto">Adicionar</button></form>
+    <section id="gEst" hidden></section>
+    <section id="gList"></section>
+    <form class="sq" id="gc2" autocomplete="off" hidden><h2>Terminou a compra?</h2><input class="big" id="gt" inputmode="decimal" placeholder="R$ 0" aria-label="Total da compra"><div class="seg cur" id="gCur"></div><button class="go">Dividir por 2 e limpar os marcados</button><button type="button" class="line" id="gclr">Só limpar os marcados</button></form>
+  </div>
+</div>
+
+<div id="v-precos" hidden>
+  <div class="top"><h1>Listas</h1><div class="seg subnav"></div></div>
+  <div class="sea">
+    <section><form><input id="ps" type="search" placeholder="Procurar produto" aria-label="Procurar produto"></form>
+    <p class="s">Preços em pesos uruguaios, convertidos pela cotação do app. Os marcados SIPC são os que os supermercados declaram ao governo do Uruguai (fim de 2026). Digite por cima o preço do mercado de vocês.</p>
+    <div id="mkL" class="list"></div></section>
+    <form class="sq" id="nf" autocomplete="off"><h2>Outro produto</h2><div class="row2"><input id="nn" placeholder="Produto" aria-label="Produto" maxlength="60"><input id="nv" inputmode="decimal" placeholder="Pesos" aria-label="Preço em pesos"></div><button class="go">Adicionar</button></form>
+  </div>
+</div>
+
+<div id="v-desejos" hidden>
+  <div class="top"><h1>Listas</h1><div class="seg subnav"></div></div>
+  <div class="sea">
+    <div class="seg" id="wTabs"></div>
+    <section id="wList"></section>
+    <form class="sq" id="wf" autocomplete="off"><h2 id="wfT"></h2><input id="wn" placeholder="O que é?" aria-label="O que é" maxlength="100"><input id="wu" inputmode="url" placeholder="Link (opcional)" aria-label="Link" maxlength="1500"><div class="row2"><input id="wp" inputmode="decimal" placeholder="Preço" aria-label="Preço"><input id="wo" placeholder="Cor, tamanho…" aria-label="Detalhes" maxlength="120"></div><div class="seg cur" id="wCur"></div><button class="go">Adicionar desejo</button></form>
+  </div>
+</div>
+
+<div id="v-comida" hidden>
+  <div class="top"><h1>Refeições</h1></div>
+  <div class="sea">
+    <section id="pOut"></section>
+    <form class="sq" id="pf" autocomplete="off">
+      <h2>Montar cardápio</h2>
+      <label for="pb">Quanto dá pra gastar</label><input class="big" id="pb" inputmode="decimal" placeholder="R$ 0"><div class="seg cur" id="pCur"></div>
+      <div class="seg" id="pDays"></div>
+      <h3>Refeições</h3><div class="seg" id="pMeals"></div>
+      <h3>Pra quantos</h3><div class="seg" id="pPeople"></div>
+      <h3>Pode ter</h3><p class="s">O que não estiver marcado não entra em nenhuma receita.</p><div class="seg" id="pGroups"></div>
+      <h3>Preparo</h3><div class="seg" id="pEquip"></div>
+      <button class="go">Gerar cardápio</button>
+      <button type="button" class="txt" id="pPrice">Escolher ingredientes</button>
+    </form>
+  </div>
+</div>
+
+<div id="v-agenda" hidden>
+  <div class="top"><h1>Agenda</h1></div>
+  <div class="sea">
+    <section><div class="mo"><button id="aPrev" aria-label="Mês anterior">‹</button><h2 id="aName"></h2><button id="aNext" aria-label="Próximo mês">›</button></div><div class="cal" id="aCal"></div></section>
+    <section><h2 id="aDay"></h2><div id="aList"></div></section>
+    <form class="sq" id="tf" autocomplete="off"><h2>Pedir uma coisa</h2><input id="tn" placeholder="Levar documento" aria-label="O que fazer" maxlength="140"><div class="seg" id="tWho"></div><div class="row2"><label for="td">Dia<input id="td" type="date"></label><label for="th">Hora (opcional)<input id="th" type="time"></label></div><button class="go">Adicionar na agenda</button></form>
+    <section><h2>Próximos dias</h2><div id="aNextL"></div></section>
+  </div>
+</div>
+</main>
+<nav aria-label="Partes do app"><div id="navs"></div></nav>
+</div>
+
+<dialog id="dx" aria-labelledby="dxT"><form id="xf" autocomplete="off"><h2 id="dxT">Editar</h2>
+  <label for="xv">Valor<input id="xv" inputmode="decimal"></label><div class="seg cur" id="xCur"></div><label for="xd">Com o quê<input id="xd" maxlength="80"></label>
+  <label for="xt">Dia<input id="xt" type="date"></label><div id="xShared" class="f"><h3>Quem pagou</h3><div class="seg" id="xBy"></div><h3>Divisão</h3><div class="seg" id="xSp"></div></div>
+  <button class="go">Salvar</button><div class="row2"><button type="button" class="line" id="xDel">Apagar</button><button type="button" class="line" data-close>Fechar</button></div></form></dialog>
+<dialog id="dp" aria-labelledby="dpT"><div class="f"><h2 id="dpT">Ingredientes</h2><p class="s">Desmarque o que vocês não comem. Os preços ficam em Listas, na aba Preços.</p><div id="dpL"></div><button class="go" data-close>Pronto</button></div></dialog>
+<dialog id="dm" aria-labelledby="dmT"><form id="mf" autocomplete="off"><h2 id="dmT"></h2><label for="mz">Seu WhatsApp<input id="mz" inputmode="tel" placeholder="+598 ou +55"></label><label for="me2">Seu e-mail do Google Agenda<input id="me2" type="email" placeholder="voce@gmail.com"></label><p class="s">Servem pra outra pessoa te mandar os lembretes. Vocês dois conseguem ver.</p><button class="go">Salvar</button></form>
+  <div class="f" style="margin-top:24px"><h3>Avisos</h3><p class="s" id="mPushP"></p><button class="line" id="mPush"></button></div>
+  <form id="kf" style="margin-top:24px"><h3>Trocar senha</h3><input id="kp" type="password" autocomplete="new-password" aria-label="Senha nova" placeholder="Senha nova"><button class="line">Trocar</button></form>
+  <div class="row2" style="margin-top:24px"><button class="line" id="mOut">Sair da conta</button><button class="line" data-close>Fechar</button></div></dialog>
+<dialog id="dw" aria-labelledby="dwT"><div class="f"><h2 id="dwT"></h2><p id="dwM"></p>
+  <a class="go btn" id="dwL" target="_blank" rel="noopener" href="https://wa.me/">Enviar no WhatsApp</a>
+  <form id="zf" autocomplete="off"><div id="dwP" class="f"><label for="zn"><span id="dwN"></span><input id="zn" inputmode="tel" placeholder="+598 ou +55"></label><button class="line">Salvar número</button></div></form>
+  <button class="txt" data-close>Agora não</button></div></dialog>
+<dialog id="dq" aria-labelledby="dqT"><div class="f"><h2 id="dqT">Converter</h2><input id="cv" inputmode="decimal" placeholder="R$ 1" aria-label="Valor pra converter"><div class="seg cur" id="cCur"></div><div id="cOut"></div>
+  <form id="rf" autocomplete="off"><h3>Usar outra cotação</h3><p class="s">Se vocês trocam dinheiro por um valor diferente, coloque aqui.</p><div class="row2"><label for="ra">1 real em pesos<input id="ra" inputmode="decimal"></label><label for="ru">1 dólar em reais<input id="ru" inputmode="decimal"></label></div><button class="go">Salvar</button><button type="button" class="txt" id="rDay">Voltar pra cotação do dia</button></form><button class="line" data-close>Fechar</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
+
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="nuvem.js"></script>
+<script src="food.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
