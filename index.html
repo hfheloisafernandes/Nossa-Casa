@@ -144,13 +144,25 @@ dialog form,dialog .f{display:grid;gap:12px}
     <div id="mSum"></div></section>
     <form class="sq" id="sf" autocomplete="off"><h2>Gasto só meu</h2>
       <div class="row2"><input id="sv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor"><input id="sd" placeholder="Com o quê?" aria-label="Com o quê" maxlength="80"></div><div class="seg cur" id="sCur"></div><button class="go">Adicionar</button></form>
-    <section><h2>Contas de todo mês</h2><div id="mBills"></div>
-      <form id="bf" class="f" autocomplete="off" style="display:grid;gap:10px"><input id="bn" placeholder="Nome (ex.: celular)" aria-label="Nome da conta" maxlength="60"><div class="row2"><input id="bv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor da conta"><input id="bd" inputmode="numeric" placeholder="Vence dia" aria-label="Dia do vencimento" maxlength="2"></div><div class="seg cur" id="bCur"></div><button class="line">Adicionar conta fixa</button></form></section>
+    <button class="line" id="mPays">Ver pagamentos do mês</button>
     <section><h2>Gastos do mês</h2><div id="mSpend"></div></section>
     <section id="mBank" hidden></section>
     <section id="mYear" hidden></section>
     <section id="mPlan" hidden></section>
     <p class="s">Esta aba é só sua: a outra pessoa não vê estes gastos quando abre o app.</p>
+  </div>
+</div>
+
+<div id="v-pagamentos" hidden>
+  <div class="top"><h1>Contas</h1><div class="seg subnav"></div></div>
+  <div class="sea">
+    <section><div class="mo"><button id="yPrev" aria-label="Mês anterior">‹</button><h2 id="yName"></h2><button id="yNext" aria-label="Próximo mês">›</button></div>
+    <div id="ySum"></div></section>
+    <section><h2>A pagar</h2><div id="yDue"></div></section>
+    <section id="yPaidBox"><h2>Já pagas</h2><div id="yPaid"></div></section>
+    <form class="sq" id="bf" autocomplete="off"><h2>Nova conta de todo mês</h2>
+      <input id="bn" placeholder="Nome (ex.: internet)" aria-label="Nome da conta" maxlength="60"><div class="row2"><input id="bv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor da conta"><input id="bd" inputmode="numeric" placeholder="Vence dia" aria-label="Dia do vencimento" maxlength="2"></div><div class="seg cur" id="bCur"></div>
+      <div class="seg" id="bWho"></div><p class="s" id="bWhoP" aria-live="polite"></p><button class="go">Adicionar</button></form>
   </div>
 </div>
 
@@ -244,6 +256,6 @@ dialog form,dialog .f{display:grid;gap:12px}
 <script src="config.js"></script>
 <script src="nuvem.js?v=3"></script>
 <script src="food.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -78,6 +78,7 @@ async function novidade({ col, id, uid }: { col: string; id: string; uid: string
   else if (col === 'savings') corpo = d.kind === 'in' ? `guardou ${valor(d)} nas economias` : `tirou ${valor(d)} das economias`;
   else if (col === 'tasks') corpo = `adicionou na agenda: ${d.what}, dia ${String(d.date).split('-').reverse().slice(0, 2).join('/')}`;
   else if (col === 'prices') corpo = `adicionou um preço: ${d.name}, ${valor(d)}`;
+  else if (col === 'contas') corpo = `adicionou nos pagamentos da casa: ${d.name}, ${valor(d)}, vence dia ${d.day}`;
   else if (col === 'meals') corpo = 'montou um cardápio novo';
   else if (col === 'groceries') {
     // Vários itens de uma vez viram um aviso só: espera um pouco e só o último da leva avisa.

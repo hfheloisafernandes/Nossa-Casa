@@ -16,6 +16,6 @@ exception when others then return null; -- o aviso nunca pode impedir de salvar
 end $$;
 revoke all on function public.avisar_novidade() from public, anon, authenticated;
 create trigger novidade after insert on public.docs for each row
-  when (new.col in ('expenses', 'groceries', 'wishes', 'tasks', 'savings', 'prices', 'meals')) execute function public.avisar_novidade();
+  when (new.col in ('expenses', 'groceries', 'wishes', 'tasks', 'savings', 'prices', 'meals', 'contas')) execute function public.avisar_novidade();
 create trigger novidade_cardapio after update on public.docs for each row
   when (new.col = 'meals' and new.data->'at' is distinct from old.data->'at') execute function public.avisar_novidade();

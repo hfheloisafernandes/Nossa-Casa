@@ -56,7 +56,7 @@ const go = v => () => { location.hash = v };
 
 /* estado */
 let db, uid, me, other, started = false;
-const S = { people: [], expenses: [], groceries: [], wishes: [], tasks: [], meals: [], prices: [], spend: [], bills: [], gifts: [], extrato: [], rates: [], savings: [], contacts: [] };
+const S = { people: [], expenses: [], groceries: [], wishes: [], tasks: [], meals: [], prices: [], spend: [], bills: [], gifts: [], contas: [], extrato: [], rates: [], savings: [], contacts: [] };
 const ui = { split: 'half', month: iso().slice(0, 7), wish: null, calM: iso().slice(0, 7), day: iso(), who: null, edit: null };
 const food = { days: 7, meals: ['a', 'j'], people: 2, groups: ['frango', 'carne', 'peixe', 'ovo', 'graos', 'leite'], equip: ['forno', 'micro'] };
 let foodTouched = false;
@@ -136,25 +136,45 @@ const editCol = () => ui.edit.where === 'expenses' ? db.collection('expenses') :
 const billIn = (b, m) => b.from <= m && (!b.until || m <= b.until);
 const billC = (b, m) => b.paid?.[m] || (b.cur && b.cur !== 'BRL' && toBRL(b.v, b.cur)) || b.c;
 function drawMine() {
-  curChips('sCur', 'sv', () => curOf('s'), k => setCur('s', k)); curChips('bCur', 'bv', () => curOf('b'), k => setCur('b', k));
+  curChips('sCur', 'sv', () => curOf('s'), k => setCur('s', k));
   const m = ui.month, bills = S.bills.filter(b => billIn(b, m)).sort((a, b) => a.day - b.day), sp = S.spend.filter(s => s.date.startsWith(m)).sort(recent);
   const parts = [['Contas fixas', bills.reduce((t, b) => t + billC(b, m), 0), '#421115'], ['Gastos só meus', sp.reduce((t, s) => t + s.c, 0), '#8c6b70'], ['Minha parte da casa', S.expenses.filter(e => e.date.startsWith(m)).reduce((t, e) => t + share(e, me), 0), '#e1e1bd']];
   const tot = parts.reduce((t, p) => t + p[1], 0);
   $('mName').textContent = monthName(m);
   paint('mSum', h('p', { class: 'sum' }, money(tot)), h('p', { class: 's' }, tot > 0 ? also(tot) : ''), h('div', { class: 'meter', style: 'margin:12px 0', 'aria-hidden': 'true' }, tot > 0 && parts.map(p => h('i', { style: `width:${p[1] / tot * 100}%;background:${p[2]}` }))),
     h('div', { class: 'key' }, parts.map(p => h('div', {}, h('i', { style: 'background:' + p[2] }), h('span', {}, p[0]), h('span', {}, money(p[1]))))));
-  paint('mBills', bills.length ? h('div', { class: 'list' }, bills.map(b => {
-    const paid = !!b.paid?.[m];
-    return h('div', { class: 'it' + (paid ? ' off' : '') },
-      h('button', { class: 'ck', id: 'b-' + b.id, role: 'checkbox', 'aria-checked': String(paid), 'aria-label': b.name + ' paga', onclick: () => save(() => mine('bills').doc(b.id).update({ paid: { [m]: paid ? 0 : billC(b, m) } })) }),
-      h('span', { class: 'g' }, h('b', {}, b.name), h('span', { class: 's' }, (original(b) ? original(b) + ', ' : '') + (paid ? 'paga' : 'vence dia ' + b.day))), h('span', { class: 'v' }, money(billC(b, m))),
-      h('button', { class: 'x', 'aria-label': 'Tirar ' + b.name, onclick: () => {
-        const until = moveMonth(m, -1), put = () => save(() => mine('bills').doc(b.id).set(strip(b)), 'Voltou.');
-        until < b.from ? save(() => mine('bills').doc(b.id).delete(), 'Conta apagada.', put) : save(() => mine('bills').doc(b.id).update({ until }), 'Não aparece mais a partir deste mês.', put);
-      } }, '×'));
-  })) : h('p', { class: 'none' }, 'Aluguel, celular, academia: adicione uma vez e ela volta todo mês.'));
   paint('mSpend', sp.length ? h('div', { class: 'list' }, sp.map(s => h('button', { class: 'it', id: 's-' + s.id, onclick: () => openEdit(s, 'spend') }, h('span', { class: 'g' }, h('b', {}, s.what || 'Sem nome'), h('span', { class: 's' }, (original(s) ? original(s) + ', ' : '') + shortDay(s.date))), h('span', { class: 'v' }, money(s.c))))) : h('p', { class: 'none' }, 'Nada anotado neste mês.'));
   drawBank(m);
+}
+// Pagamentos de todo mês: S.bills são só meus; S.contas são da casa, os dois veem e, quando pagas, viram gasto dividido por 2.
+const paysOf = m => [...S.contas.map(b => ({ ...b, casa: true })), ...S.bills].filter(b => billIn(b, m)).sort((a, b) => a.day - b.day);
+const payRef = b => b.casa ? db.collection('contas').doc(b.id) : mine('bills').doc(b.id);
+const payDoc = ({ id, casa, ...rest }) => rest;
+const dueDate = (b, m) => m + '-' + String(Math.min(b.day, new Date(+m.slice(0, 4), +m.slice(5), 0).getDate())).padStart(2, '0');
+async function payBill(b, m, on) {
+  const c = billC(b, m), exp = db.collection('expenses').doc('conta-' + b.id + '-' + m);
+  if (b.casa) { if (on) await exp.set({ c, cur: b.cur, v: b.v, fx: b.cur === 'BRL' ? 1 : unitBRL(b.cur) || b.fx, what: b.name, split: 'half', kind: 'exp', by: me, date: m === iso().slice(0, 7) ? iso() : dueDate(b, m), at: Date.now() }); else await exp.delete() }
+  await payRef(b).update({ paid: { [m]: on ? c : 0 }, ...(b.casa && { quem: { [m]: on ? me : '' } }) });
+}
+function drawPays() {
+  curChips('bCur', 'bv', () => curOf('b'), k => setCur('b', k));
+  chips('bWho', [['me', 'Só minha'], ['casa', 'Da casa']], v => v === (ui.payFor || 'me'), v => ui.payFor = v);
+  $('bWhoP').textContent = ui.payFor === 'casa' ? 'Os dois veem. Quem marcar como paga divide por 2 com ' + of('', other) + '.'  : 'Só você vê esta conta.';
+  const m = ui.month, all = paysOf(m), due = all.filter(b => !b.paid?.[m]), paid = all.filter(b => b.paid?.[m]), sum = l => l.reduce((t, b) => t + billC(b, m), 0), today = iso();
+  const row = b => {
+    const on = !!b.paid?.[m], d = dueDate(b, m), late = !on && d < today, when = on ? 'paga' + (b.casa && b.quem?.[m] ? b.quem[m] === me ? ' por você' : ' por ' + NAME[b.quem[m]] : '') : late ? 'venceu dia ' + b.day : d === today ? 'vence hoje' : 'vence dia ' + b.day;
+    return h('div', { class: 'it' + (on ? ' off' : '') },
+      h('button', { class: 'ck', id: 'b-' + b.id, role: 'checkbox', 'aria-checked': String(on), 'aria-label': b.name + ' paga', onclick: () => save(() => payBill(b, m, !on), on ? 'Voltou pra lista de contas a pagar.' : b.casa ? 'Paga e dividida por 2.' : 'Paga.', () => save(() => payBill(b, m, on))) }),
+      h('span', { class: 'g' }, h('b', {}, b.name), h('span', { class: 's' }, (b.casa ? 'Da casa, ' : 'Só minha, ') + (original(b) ? original(b) + ', ' : ''), late ? h('b', {}, when) : when)), h('span', { class: 'v' }, money(billC(b, m))),
+      h('button', { class: 'x', 'aria-label': 'Tirar ' + b.name, onclick: () => {
+        const until = moveMonth(m, -1), put = () => save(() => payRef(b).set(payDoc(b)), 'Voltou.');
+        until < b.from ? save(() => payRef(b).delete(), 'Conta apagada.', put) : save(() => payRef(b).update({ until }), 'Não aparece mais a partir deste mês.', put);
+      } }, '×'));
+  };
+  $('yName').textContent = monthName(m);
+  paint('ySum', h('p', { class: 'sum' }, money(sum(due))), h('p', { class: 's' }, due.length ? `Falta pagar. Já foram ${money(sum(paid))} de ${money(sum(all))}.` : all.length ? `Tudo pago: ${money(sum(all))}.` : 'Nenhuma conta neste mês.'));
+  paint('yDue', due.length ? h('div', { class: 'list' }, due.map(row)) : h('p', { class: 'none' }, all.length ? 'Nada pra pagar.' : 'Internet, celular, assinaturas: adicione uma vez e ela volta todo mês.'));
+  $('yPaidBox').hidden = !paid.length; paint('yPaid', h('div', { class: 'list' }, paid.map(row)));
 }
 // Extrato do banco, um documento por ano: lanc = [dia, nome, centavos, tipo]. Fica fora da soma de cima, pra não contar duas vezes.
 // Com o campo opcional grupos = [{ nome, tipos: [[tipo, rótulo]] }], os gastos aparecem em seções; aí só o tipo 'ent' conta como entrada, e o que não está em nenhum grupo (fora = [[tipo, rótulo]]) não conta como gasto.
@@ -361,21 +381,21 @@ function drawHome() {
   paint('hNew', news.map(t => h('div', { class: 'new' }, h('div', {}, h('h2', {}, t.what), h('p', {}, NAME[t.by] + ' pediu pra ' + (t.for === 'both' ? 'vocês dois' : 'você') + ', ' + dayName(t.date).toLowerCase() + (t.time ? ' às ' + t.time : ''))), h('button', { class: 'go', id: 'n-' + t.id, onclick: () => save(() => db.collection('tasks').doc(t.id).update({ seen: { [me]: true } })) }, 'Ok, vi'))));
   drawBalance('hBal', false);
   const t = S.tasks.filter(t => isFor(t, me) && !(t.date < iso() && t.done?.[me]) && t.date <= iso()).sort(byTime), p = thePlan(), P = priceMap();
-  const bills = S.bills.filter(b => billIn(b, iso().slice(0, 7)) && !b.paid?.[iso().slice(0, 7)] && b.day <= new Date().getDate() + 3).sort((a, b) => a.day - b.day);
+  const bills = paysOf(iso().slice(0, 7)).filter(b => !b.paid?.[iso().slice(0, 7)] && b.day <= new Date().getDate() + 3);
   const eat = p ? p.slots.filter(s => plus(p.start, s.d) === iso()) : [];
   paint('hToday', t.length || bills.length || eat.length ? h('div', { class: 'list' }, t.map(x => taskRow(x)),
-    bills.map(b => h('button', { class: 'it', onclick: go('minhas') }, h('span', { class: 'g' }, h('b', {}, b.name), h('span', { class: 's' }, 'Vence dia ' + b.day)), h('span', { class: 'v' }, money(billC(b, iso().slice(0, 7)))))),
+    bills.map(b => h('button', { class: 'it', onclick: go('pagamentos') }, h('span', { class: 'g' }, h('b', {}, b.name), h('span', { class: 's' }, (b.day < new Date().getDate() ? 'Venceu dia ' : 'Vence dia ') + b.day)), h('span', { class: 'v' }, money(billC(b, iso().slice(0, 7)))))),
     eat.map(s => h('button', { class: 'it', onclick: go('comida') }, h('span', { class: 'g' }, h('b', {}, FOOD.byId[s.r]?.name || ''), h('span', { class: 's' }, MEAL[s.m]))))) : h('p', { class: 'none' }, 'Dia livre. Tarefas, contas a vencer e o cardápio de hoje aparecem aqui.'));
 }
 function preview() { const v = cents($('qv').value), k = curOf('q'), c = toBRL(v, k), e = { c, split: ui.split }; $('qp').textContent = c ? `${NAME[other]} te deve ${money(owed(e))} deste valor` : ui.split === 'half' ? 'Dividido por 2 ' + 'com ' + of('', other) : 'Você pagou, mas a conta é toda ' + of('d', other) }
 
 /* navegação */
-const VIEWS = ['inicio', 'casa', 'minhas', 'economias', 'mercado', 'precos', 'desejos', 'comida', 'agenda'];
+const VIEWS = ['inicio', 'casa', 'minhas', 'pagamentos', 'economias', 'mercado', 'precos', 'desejos', 'comida', 'agenda'];
 const NAV = [['inicio', 'Início', 'M4 11 12 4l8 7v9H4z'], ['casa', 'Contas', 'M4 5h16v14H4zM4 12h16M12 5v14'], ['mercado', 'Listas', 'M4 6h3v3H4zM10 7h10M4 15h3v3H4zM10 16h10'], ['comida', 'Refeições', 'M7 3v18M4 3v6h6V3M17 21V3c-3 2-3 8 0 10'], ['agenda', 'Agenda', 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5']];
-const TABS = [['casa', 'minhas', 'economias'], ['mercado', 'precos', 'desejos']], SUB = Object.fromEntries(TABS.flatMap(t => t.map(x => [x, t])));
-const SUBN = { casa: 'Da casa', minhas: 'Só minhas', economias: 'Economias', mercado: 'Mercado', precos: 'Preços', desejos: 'Desejos' };
+const TABS = [['casa', 'minhas', 'pagamentos', 'economias'], ['mercado', 'precos', 'desejos']], SUB = Object.fromEntries(TABS.flatMap(t => t.map(x => [x, t])));
+const SUBN = { casa: 'Da casa', minhas: 'Só minhas', pagamentos: 'Pagamentos', economias: 'Economias', mercado: 'Mercado', precos: 'Preços', desejos: 'Desejos' };
 const view = () => { const v = location.hash.slice(1); return VIEWS.includes(v) ? v : 'inicio' };
-const DRAW = { inicio: drawHome, casa: drawHouse, minhas: drawMine, economias: drawSavings, mercado: drawMarket, precos: () => drawPrices(), desejos: drawWishes, comida: drawFood, agenda: drawAgenda };
+const DRAW = { inicio: drawHome, casa: drawHouse, minhas: drawMine, pagamentos: drawPays, economias: drawSavings, mercado: drawMarket, precos: () => drawPrices(), desejos: drawWishes, comida: drawFood, agenda: drawAgenda };
 function draw() {
   if (!started) return; const v = view(), n = S.tasks.filter(isNew).length;
   for (const x of VIEWS) $('v-' + x).hidden = x !== v;
@@ -389,7 +409,7 @@ addEventListener('hashchange', () => { scrollTo(0, 0); draw() });
 $('qv').addEventListener('input', preview);
 form('qf', async () => { const w = worth(cents($('qv').value), curOf('q')), c = w.c; if (!c) return need('qv', 'Digite o valor que você pagou.'); const sp = ui.split, id = newId(), ref = db.collection('expenses').doc(id); const ok = await save(() => ref.set({ ...w, what: $('qd').value.trim(), split: sp, kind: 'exp', by: me, date: iso(), at: Date.now() }), `Adicionado: ${NAME[other]} te deve ${money(owed({ c, split: sp }))} deste valor.`, () => save(() => ref.delete(), 'Desfeito.')); if (ok) ui.split = 'half'; return ok });
 form('sf', async () => { const w = worth(cents($('sv').value), curOf('s')); if (!w.c) return need('sv', 'Digite o valor.'); const now = iso(); ui.month = now.slice(0, 7); return save(() => mine('spend').doc(newId()).set({ ...w, what: $('sd').value.trim(), date: now, at: Date.now() }), 'Adicionado só pra você.') });
-form('bf', async () => { const name = $('bn').value.trim(), w = worth(cents($('bv').value), curOf('b')), c = w.c, day = parseInt($('bd').value, 10); if (!name) return need('bn', 'Dê um nome pra conta.'); if (!c) return need('bv', 'Digite o valor.'); if (!(day >= 1 && day <= 31)) return need('bd', 'O dia vai de 1 a 31.'); return save(() => mine('bills').doc(newId()).set({ name, ...w, day, from: ui.month, paid: {} }), 'Conta fixa adicionada.') });
+form('bf', async () => { const name = $('bn').value.trim(), w = worth(cents($('bv').value), curOf('b')), c = w.c, day = parseInt($('bd').value, 10); if (!name) return need('bn', 'Dê um nome pra conta.'); if (!c) return need('bv', 'Digite o valor.'); if (!(day >= 1 && day <= 31)) return need('bd', 'O dia vai de 1 a 31.'); const casa = ui.payFor === 'casa'; return save(() => (casa ? db.collection('contas') : mine('bills')).doc(newId()).set({ name, ...w, day, from: ui.month, paid: {}, ...(casa && { by: me, quem: {} }) }), casa ? 'Conta da casa adicionada.' : 'Conta adicionada só pra você.') });
 form('gf', async () => { const names = $('gn').value.split(/\s*(?:[;\n]|,(?!\d))\s*/).map(s => s.trim()).filter(Boolean); if (!names.length) return need('gn', 'Escreva o que falta.'); let at = Date.now(); return save(async () => { for (const name of names) await db.collection('groceries').doc(newId()).set({ name, by: me, done: false, at: at++ }) }) });
 form('gc2', async () => { const w = worth(cents($('gt').value), curOf('g')), c = w.c; if (!c) return need('gt', 'Digite quanto deu a compra.'); return save(async () => { await addExpense(w, 'Mercado') }, `Mercado dividido: ${money(Math.floor(c / 2))} pra ${NAME[other]}.`).then(async ok => { if (ok) await save(clearDone); return ok }) });
 $('gclr').onclick = () => { const old = S.groceries.filter(x => x.done); save(clearDone, 'Lista limpa.', () => save(async () => { for (const x of old) await db.collection('groceries').doc(x.id).set(strip(x)) }, 'Voltou.')) };
@@ -414,6 +434,7 @@ $('xDel').onclick = () => { remove(editCol(), ui.edit.x, 'Apagado.'); $('dx').cl
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 $('dx').addEventListener('click', drawEdit); $('dx').addEventListener('close', () => ui.edit = null); $('dp').addEventListener('close', draw);
 $('mPrev').onclick = () => { ui.month = moveMonth(ui.month, -1); draw() }; $('mNext').onclick = () => { ui.month = moveMonth(ui.month, 1); draw() };
+$('yPrev').onclick = $('mPrev').onclick; $('yNext').onclick = $('mNext').onclick; $('mPays').onclick = go('pagamentos');
 $('aPrev').onclick = () => { ui.calM = moveMonth(ui.calM, -1); draw() }; $('aNext').onclick = () => { ui.calM = moveMonth(ui.calM, 1); draw() };
 $('meBtn').onclick = () => { $('dmT').textContent = NAME[me]; $('me2').value = emailOf(me); $('mz').value = phoneOf(me) && '+' + phoneOf(me); drawLoud(); $('dm').showModal() };
 // Avisos neste celular: no iPhone só existem com o app salvo na tela de início.
@@ -459,7 +480,7 @@ const say = m => { $('warn').textContent = m; $('warn').hidden = !m; if (!starte
     S[key] = s.docs.map(x => ({ ...x.data(), id: x.id })); if (!s.metadata.fromCache) { waiting.delete(key); if (!waiting.size) say('') }
     key === 'people' ? whoAmI(!s.metadata.fromCache) : draw();
   }, () => say('Sem conexão. O que aparece pode estar desatualizado.'), () => say(''));
-  for (const k of ['people', 'expenses', 'groceries', 'wishes', 'tasks', 'meals', 'prices', 'rates', 'savings', 'contacts']) sub(k, db.collection(k));
+  for (const k of ['people', 'expenses', 'groceries', 'wishes', 'tasks', 'meals', 'prices', 'rates', 'savings', 'contacts', 'contas']) sub(k, db.collection(k));
   for (const k of ['spend', 'bills', 'gifts', 'extrato']) sub(k, mine(k));
   offerLoud();
   let last = iso(); setInterval(() => { if (iso() !== last) { last = iso(); draw() } }, 60000);
