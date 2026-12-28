@@ -56,7 +56,7 @@ const go = v => () => { location.hash = v };
 
 /* estado */
 let db, uid, me, other, started = false;
-const S = { people: [], expenses: [], groceries: [], wishes: [], tasks: [], meals: [], prices: [], spend: [], bills: [], gifts: [], rates: [], savings: [], contacts: [] };
+const S = { people: [], expenses: [], groceries: [], wishes: [], tasks: [], meals: [], prices: [], spend: [], bills: [], gifts: [], extrato: [], rates: [], savings: [], contacts: [] };
 const ui = { split: 'half', month: iso().slice(0, 7), wish: null, calM: iso().slice(0, 7), day: iso(), who: null, edit: null };
 const food = { days: 7, meals: ['a', 'j'], people: 2, groups: ['frango', 'carne', 'peixe', 'ovo', 'graos', 'leite'], equip: ['forno', 'micro'] };
 let foodTouched = false;
@@ -154,6 +154,26 @@ function drawMine() {
       } }, '×'));
   })) : h('p', { class: 'none' }, 'Aluguel, celular, academia: adicione uma vez e ela volta todo mês.'));
   paint('mSpend', sp.length ? h('div', { class: 'list' }, sp.map(s => h('button', { class: 'it', id: 's-' + s.id, onclick: () => openEdit(s, 'spend') }, h('span', { class: 'g' }, h('b', {}, s.what || 'Sem nome'), h('span', { class: 's' }, (original(s) ? original(s) + ', ' : '') + shortDay(s.date))), h('span', { class: 'v' }, money(s.c))))) : h('p', { class: 'none' }, 'Nada anotado neste mês.'));
+  drawBank(m);
+}
+// Extrato do banco, um documento por ano: lanc = [dia, nome, centavos, tipo]. Fica fora da soma de cima, pra não contar duas vezes.
+const BANK = { ent: 'Recebido de outras pessoas', eu: 'Da minha outra conta', par: 'Entre nós dois', conv: 'Trocado pra gastar em peso e dólar', ass: 'Assinaturas e apps', cel: 'Celular', env: 'Outros pagamentos' };
+function drawBank(m) {
+  const x = S.extrato.find(e => e.id === m.slice(0, 4)); for (const i of ['mBank', 'mYear', 'mPlan']) $(i).hidden = !x; if (!x) return;
+  const of = k => x.lanc.filter(l => l[0].startsWith(k)), sum = l => l.reduce((t, i) => t + i[2], 0), inn = l => sum(l.filter(i => i[2] > 0 && i[3] !== 'conv' && i[3] !== 'ass')), l = of(m), got = inn(l), left = sum(l);
+  const row = (a, b, c) => h('div', { class: 'it' }, h('span', { class: 'g' }, h('b', {}, a), b && h('span', { class: 's' }, b)), h('span', { class: 'v' }, c)), sign = c => (c > 0 ? '+ ' : c < 0 ? '− ' : '') + money(Math.abs(c));
+  const open = $('mBank').querySelector('details')?.open, det = x.peso?.[m];
+  paint('mBank', h('h2', {}, 'Extrato da ' + x.banco), l.length ? h('div', {}, h('div', { class: 'list' }, row('Entrou', '', money(got)), row('Saiu', '', money(got - left))),
+    h('h3', { style: 'margin-top:18px' }, 'Por tipo'), h('div', { class: 'list' }, Object.keys(BANK).map(k => [BANK[k], sum(l.filter(i => i[3] === k)), l.filter(i => i[3] === k).length]).filter(t => t[2]).map(t => row(t[0], t[2] === 1 ? '1 vez' : t[2] + ' vezes', sign(t[1])))),
+    det && [h('h3', { style: 'margin-top:18px' }, 'No que foram os pesos'), h('div', { class: 'list' }, det.map(t => row(t[0], t[2] === 1 ? '1 vez' : t[2] + ' vezes', money(t[1]))))],
+    h('details', { style: 'margin-top:14px', open: open || null }, h('summary', {}, 'Ver as ' + l.length + ' movimentações'), h('div', { class: 'list' }, l.map(i => row(i[1], shortDay(i[0]), sign(i[2])))))) : h('p', { class: 'none' }, 'Sem movimentações neste mês.'));
+  const ms = Array.from({ length: 12 }, (_, i) => x.id + '-' + String(i + 1).padStart(2, '0')).map(k => { const a = inn(of(k)); return [k, a, a - sum(of(k))] }), top = Math.max(1, ...ms.flatMap(a => [a[1], a[2]]));
+  paint('mYear', h('h2', {}, 'O ano de ' + x.id), h('p', { class: 's' }, `Entrou ${money(ms.reduce((t, a) => t + a[1], 0))} e saiu ${money(ms.reduce((t, a) => t + a[2], 0))}.`),
+    h('div', { class: 'key', style: 'margin:10px 0' }, [['#8c6b70', 'Entrou'], ['#421115', 'Saiu']].map(k => h('div', {}, h('i', { style: 'background:' + k[0] }), h('span', {}, k[1])))),
+    h('div', { class: 'ano' }, ms.map(a => h('button', { 'aria-label': `${monthName(a[0])}: entrou ${money(a[1])}, saiu ${money(a[2])}`, 'aria-pressed': String(a[0] === m), onclick: () => { ui.month = a[0]; draw() } }, h('span', { class: 'bs' }, h('i', { style: `height:${a[1] / top * 100}%;background:#8c6b70` }), h('i', { style: `height:${a[2] / top * 100}%;background:#421115` })), monthName(a[0]).slice(0, 3)))),
+    (x.notas || []).map(n => h('p', { style: 'margin-top:10px' }, n)));
+  const p = x.plano; $('mPlan').hidden = !p; if (p) paint('mPlan', h('h2', {}, 'Como separar o dinheiro'), h('p', { class: 's' }, `Pra um mês de ${money(p.base)}. Se entrar mais ou menos, vale a porcentagem.`),
+    h('div', { class: 'list' }, p.partes.map(t => row(t[0], t[2], t[1] + '% · ' + money(Math.round(p.base * t[1] / 100))))));
 }
 
 /* mercado */
@@ -391,8 +411,11 @@ $('mPrev').onclick = () => { ui.month = moveMonth(ui.month, -1); draw() }; $('mN
 $('aPrev').onclick = () => { ui.calM = moveMonth(ui.calM, -1); draw() }; $('aNext').onclick = () => { ui.calM = moveMonth(ui.calM, 1); draw() };
 $('meBtn').onclick = () => { $('dmT').textContent = NAME[me]; $('me2').value = emailOf(me); $('mz').value = phoneOf(me) && '+' + phoneOf(me); drawLoud(); $('dm').showModal() };
 // Avisos neste celular: no iPhone só existem com o app salvo na tela de início.
-const drawLoud = async () => { const on = await Casa.isLoud(); $('mPush').hidden = !Casa.canPush; $('mPush').textContent = on ? 'Desligar avisos neste celular' : 'Ligar avisos neste celular'; $('mPushP').textContent = Casa.canPush ? 'O celular avisa quando pedirem uma coisa pra você.' : 'Pra receber avisos, abra o app pelo ícone salvo na tela de início.'; $('mPush').dataset.on = on ? '1' : '' };
-$('mPush').onclick = async () => { const b = $('mPush'); b.disabled = true; try { if (b.dataset.on) { await Casa.quiet(); toast('Avisos desligados.') } else toast(await Casa.loud() ? 'Avisos ligados.' : 'Os avisos estão bloqueados nos ajustes do celular.') } catch { toast('Não consegui mudar os avisos. Tente de novo.') } b.disabled = false; drawLoud() };
+const drawLoud = async () => { const on = await Casa.isLoud(); $('mPush').hidden = !Casa.canPush; $('mPush').textContent = on ? 'Desligar avisos neste celular' : 'Ligar avisos neste celular'; $('mPushP').textContent = Casa.canPush ? 'O celular avisa quando a outra pessoa adicionar alguma coisa ou pedir algo pra você.' : 'Pra receber avisos, abra o app pelo ícone salvo na tela de início.'; $('mPush').dataset.on = on ? '1' : '' };
+// Na primeira tela, oferece os avisos até a pessoa ligar ou bloquear.
+const offerLoud = async () => { $('hPush').hidden = !Casa.canPush || Notification.permission === 'denied' || await Casa.isLoud() };
+$('hPushB').onclick = async () => { const b = $('hPushB'); b.disabled = true; try { toast(await Casa.loud() ? 'Avisos ligados.' : 'Os avisos estão bloqueados nos ajustes do celular.') } catch { toast('Não consegui ligar os avisos. Tente de novo.') } b.disabled = false; offerLoud() };
+$('mPush').onclick = async () => { const b = $('mPush'); b.disabled = true; try { if (b.dataset.on) { await Casa.quiet(); toast('Avisos desligados.') } else toast(await Casa.loud() ? 'Avisos ligados.' : 'Os avisos estão bloqueados nos ajustes do celular.') } catch { toast('Não consegui mudar os avisos. Tente de novo.') } b.disabled = false; drawLoud(); offerLoud() };
 $('mOut').onclick = () => Casa.out();
 form('kf', async () => { const p = $('kp').value; if (p.length < 8) return need('kp', 'Use pelo menos 8 letras ou números.'); try { await Casa.password(p); toast('Senha trocada.'); return true } catch { return need('kp', 'Não consegui trocar a senha. Tente outra.') } });
 form('mf', async () => { const z = $('mz').value.trim(), n = phone(z); if (z && !n) return need('mz', 'Confira o número, com DDD ou código do país.'); if (n !== phoneOf(me) && !await save(() => db.doc('contacts/' + me).set({ phone: n }))) return false; const ok = await save(() => db.doc('people/' + uid).set({ who: me, email: $('me2').value.trim() }), 'Salvo.'); if (ok) $('dm').close(); return false });
@@ -426,7 +449,7 @@ const say = m => { $('warn').textContent = m; $('warn').hidden = !m; if (!starte
     key === 'people' ? whoAmI(!s.metadata.fromCache) : draw();
   }, () => say('Sem conexão. O que aparece pode estar desatualizado.'), () => say(''));
   for (const k of ['people', 'expenses', 'groceries', 'wishes', 'tasks', 'meals', 'prices', 'rates', 'savings', 'contacts']) sub(k, db.collection(k));
-  for (const k of ['spend', 'bills', 'gifts']) sub(k, mine(k));
+  for (const k of ['spend', 'bills', 'gifts', 'extrato']) sub(k, mine(k));
   let last = iso(); setInterval(() => { if (iso() !== last) { last = iso(); draw() } }, 60000);
 })();
 }

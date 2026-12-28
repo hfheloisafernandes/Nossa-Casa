@@ -79,6 +79,7 @@ main{max-width:712px;margin:auto}
 .cal u{display:flex;gap:3px;height:8px}.cal u i,.key i.w{width:9px;height:9px;background:currentColor;border:2px solid currentColor;border-radius:50%}.cal u i.k,.key i.k{background:none}
 .mo{display:flex;align-items:center;justify-content:space-between}.mo button{font-size:26px;width:48px;padding:0}
 .day{display:grid;gap:0}.day h3{padding:10px 0 6px;border-bottom:2px solid var(--ink)}
+.ano{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}.ano button{display:grid;gap:4px;justify-items:center;padding:4px 0;min-height:44px;background:none;border:0;color:inherit;font-size:11px}.ano button[aria-pressed=true]{font-weight:700;text-decoration:underline}.ano .bs{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:110px;width:100%}.ano .bs i{width:9px;min-height:1px}
 details summary{cursor:pointer;font-weight:700;list-style:none}details p,details ul{margin:8px 0 0;font-size:16px}details ul{padding-left:18px}
 nav{position:fixed;inset:auto 0 0;background:var(--ink);padding-bottom:env(safe-area-inset-bottom,0);z-index:5}
 nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:712px;margin:auto}
@@ -126,6 +127,7 @@ dialog form,dialog .f{display:grid;gap:12px}
     </form>
     <section id="hNew" hidden></section>
     <section id="hBal"></section>
+    <section id="hPush" hidden><p id="hPushP" style="margin-bottom:10px">Quer que este celular avise quando a outra pessoa adicionar alguma coisa?</p><button class="go" id="hPushB">Ligar avisos</button></section>
     <section><h2>Hoje</h2><div id="hToday"></div></section>
   </div>
 </div>
@@ -145,6 +147,9 @@ dialog form,dialog .f{display:grid;gap:12px}
     <section><h2>Contas de todo mês</h2><div id="mBills"></div>
       <form id="bf" class="f" autocomplete="off" style="display:grid;gap:10px"><input id="bn" placeholder="Nome (ex.: celular)" aria-label="Nome da conta" maxlength="60"><div class="row2"><input id="bv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor da conta"><input id="bd" inputmode="numeric" placeholder="Vence dia" aria-label="Dia do vencimento" maxlength="2"></div><div class="seg cur" id="bCur"></div><button class="line">Adicionar conta fixa</button></form></section>
     <section><h2>Gastos do mês</h2><div id="mSpend"></div></section>
+    <section id="mBank" hidden></section>
+    <section id="mYear" hidden></section>
+    <section id="mPlan" hidden></section>
     <p class="s">Esta aba é só sua: a outra pessoa não vê estes gastos quando abre o app.</p>
   </div>
 </div>
