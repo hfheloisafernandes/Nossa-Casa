@@ -412,8 +412,13 @@ $('aPrev').onclick = () => { ui.calM = moveMonth(ui.calM, -1); draw() }; $('aNex
 $('meBtn').onclick = () => { $('dmT').textContent = NAME[me]; $('me2').value = emailOf(me); $('mz').value = phoneOf(me) && '+' + phoneOf(me); drawLoud(); $('dm').showModal() };
 // Avisos neste celular: no iPhone só existem com o app salvo na tela de início.
 const drawLoud = async () => { const on = await Casa.isLoud(); $('mPush').hidden = !Casa.canPush; $('mPush').textContent = on ? 'Desligar avisos neste celular' : 'Ligar avisos neste celular'; $('mPushP').textContent = Casa.canPush ? 'O celular avisa quando a outra pessoa adicionar alguma coisa ou pedir algo pra você.' : 'Pra receber avisos, abra o app pelo ícone salvo na tela de início.'; $('mPush').dataset.on = on ? '1' : '' };
-// Na primeira tela, oferece os avisos até a pessoa ligar ou bloquear.
-const offerLoud = async () => { $('hPush').hidden = !Casa.canPush || Notification.permission === 'denied' || await Casa.isLoud() };
+// Na primeira tela, oferece os avisos até a pessoa ligar, ou diz por que ainda não dá.
+const offerLoud = async () => {
+  const blocked = Casa.canPush && Notification.permission === 'denied';
+  $('hPushB').hidden = !Casa.canPush || blocked;
+  $('hPushP').textContent = blocked ? 'Os avisos estão bloqueados neste celular. Nos Ajustes, entre em Notificações, toque no app e permita.' : Casa.canPush ? 'Quer que este celular avise quando a outra pessoa adicionar alguma coisa?' : 'Este celular ainda não consegue receber avisos. Abra o app pelo ícone da tela de início e confira se o iOS está atualizado (16.4 ou mais novo).';
+  $('hPush').hidden = await Casa.isLoud();
+};
 $('hPushB').onclick = async () => { const b = $('hPushB'); b.disabled = true; try { toast(await Casa.loud() ? 'Avisos ligados.' : 'Os avisos estão bloqueados nos ajustes do celular.') } catch { toast('Não consegui ligar os avisos. Tente de novo.') } b.disabled = false; offerLoud() };
 $('mPush').onclick = async () => { const b = $('mPush'); b.disabled = true; try { if (b.dataset.on) { await Casa.quiet(); toast('Avisos desligados.') } else toast(await Casa.loud() ? 'Avisos ligados.' : 'Os avisos estão bloqueados nos ajustes do celular.') } catch { toast('Não consegui mudar os avisos. Tente de novo.') } b.disabled = false; drawLoud(); offerLoud() };
 $('mOut').onclick = () => Casa.out();
