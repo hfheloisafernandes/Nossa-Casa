@@ -77,7 +77,7 @@ main{max-width:712px;margin:auto}
 .cal button{padding:4px 0;min-height:50px;background:var(--pale);display:grid;place-content:center;justify-items:center;gap:3px;font-weight:600}
 .cal button.now{box-shadow:inset 0 0 0 3px var(--ink)}.cal button[aria-pressed=true]{background:var(--ink);color:var(--pale)}
 .cal u{display:flex;gap:3px;height:8px}.cal u i,.key i.w{width:9px;height:9px;background:currentColor;border:2px solid currentColor;border-radius:50%}.cal u i.k,.key i.k{background:none}
-.mo{display:flex;align-items:center;justify-content:space-between}.mo button{font-size:26px;width:48px;padding:0}
+.mo{display:flex;align-items:center;justify-content:space-between}.mo button{font-size:22px;width:48px;height:48px;padding:0;background:var(--pale)}
 .day{display:grid;gap:0}.day h3{padding:10px 0 6px;border-bottom:2px solid var(--ink)}
 .ano{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}.ano button{display:grid;gap:4px;justify-items:center;padding:4px 0;min-height:44px;background:none;border:0;color:inherit;font-size:11px}.ano button[aria-pressed=true]{font-weight:700;text-decoration:underline}.ano .bs{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:110px;width:100%}.ano .bs i{width:9px;min-height:1px}
 details summary{cursor:pointer;font-weight:700;list-style:none}details p,details ul{margin:8px 0 0;font-size:16px}details ul{padding-left:18px}
@@ -87,22 +87,36 @@ nav button{display:grid;align-content:center;justify-items:center;gap:3px;paddin
 nav button:focus-visible{outline-color:var(--pale);outline-offset:-4px}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
 nav [aria-current=page]{background:var(--pale);color:var(--ink)}
-nav em{position:absolute;top:5px;left:calc(50% + 9px);background:var(--b);color:var(--ink);font:700 13px/18px inherit;font-style:normal;min-width:18px;text-align:center}
+nav em{position:absolute;top:4px;left:calc(50% + 5px);background:var(--b);color:var(--ink);font:700 13px/18px inherit;font-style:normal;min-width:18px;text-align:center}
 dialog{border:0;background:var(--b);color:inherit;padding:20px 18px;width:min(94vw,460px);max-height:88vh;overflow:auto}
 dialog::backdrop{background:rgba(66,17,21,.6)}
 dialog form,dialog .f{display:grid;gap:12px}
-#toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:var(--ink);color:var(--pale);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:9;min-height:56px;box-shadow:0 0 0 2px var(--pale)}
-#toast span{flex:1}#toast{pointer-events:none}#toast button{color:var(--pale);pointer-events:auto}
+#toast{position:fixed;inset:auto 12px auto 12px;border:0;width:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:var(--ink);color:var(--pale);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:9;min-height:56px;box-shadow:0 0 0 2px var(--pale)}
+#toast.up{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}#toast span{flex:1}#toast{pointer-events:none}#toast button{color:var(--pale);pointer-events:auto}
 #gate{padding:14vh 28px 40px;display:grid;gap:20px}
 #gate h1,#gate .seg{width:min(66vw,260px)}#gate .seg{display:grid;gap:10px}#gate .seg button{text-align:left;font-size:22px;padding:18px 24px;background:var(--ink);color:var(--pale);box-shadow:none}
 #gate button:disabled{opacity:.45;cursor:default}
 .mid{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.two>div{background:var(--pale);padding:12px}.two .mid{font-size:21px}
-#fx button{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:0;text-align:left;font-weight:500}#fx span{background:var(--pale);padding:8px 10px;font-size:14px}#fx b{display:block;font-size:17px}#fx small{grid-column:1/-1;font-size:14px;padding-top:4px}
+#fx button{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:0;text-align:left;font-weight:500}#fx span{background:var(--pale);padding:8px;font-size:14px}#fx b{display:block;font-size:16px;white-space:nowrap}#fx small{grid-column:1/-1;font-size:14px;padding-top:4px}
 .cur button{min-height:40px;padding:6px 12px;font-size:15px}
 .src{opacity:.85}
-.pr{display:grid;grid-template-columns:minmax(0,1fr) 112px 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 118px 44px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.why{font-size:16px}
+.subnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:8px -12px 4px;box-shadow:inset 0 0 0 2px var(--ink)}
+.subnav button{display:grid;justify-items:center;align-content:center;gap:3px;padding:8px 0;min-height:58px;font-size:13.5px;letter-spacing:-.01em}
+.subnav [aria-pressed=true]{background:var(--ink);color:var(--pale)}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;display:block;flex:none}
+.ib{width:42px;height:42px;flex:none;display:grid;place-content:center;background:var(--pale)}
+.add{display:flex;align-items:center;justify-content:center;gap:10px}.add::before{content:"+";font-size:26px;line-height:1;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tiles button{background:var(--pale);text-align:left;display:grid;gap:2px;padding:14px;align-content:start}.tiles svg{width:30px;height:30px;margin-bottom:8px}.tiles b{font-size:19px;line-height:1.15}.tiles span{font-size:15px;font-weight:500;line-height:1.25}
+.sheet{margin:0 auto;width:min(100vw,520px);max-width:none;max-height:100dvh;padding:env(safe-area-inset-top,0) 0 0;background:var(--ink);color:var(--pale)}
+.sheet .sq{padding:14px 20px 24px}.sh{display:flex;justify-content:space-between;align-items:center}.sh .x{font-size:32px;text-align:right}
+.it .v{text-align:right}.it .v .s{display:block;font-weight:500}
+.sea>.sq{padding:20px 18px 18px}
 @media(min-width:620px){.sea{padding:28px 28px 36px}}
+.pr label{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px}.pr .x{display:grid;place-content:center}
 </style>
 </head>
 <body>
@@ -114,69 +128,59 @@ dialog form,dialog .f{display:grid;gap:12px}
 <p id="warn" class="top" role="status" hidden></p>
 <main>
 <div id="v-inicio">
-  <div class="top"><h1 id="hi"></h1><p id="today"></p><div id="fx" hidden></div></div>
+  <div class="top"><h1 id="hi"></h1><p id="today"></p></div>
   <div class="sea">
-    <section id="hPush" hidden><p id="hPushP" style="margin-bottom:10px">Quer que este celular avise quando a outra pessoa adicionar alguma coisa?</p><button class="go" id="hPushB">Ligar avisos</button></section>
-    <form class="sq" id="qf" autocomplete="off">
-      <label for="qv">Paguei</label>
-      <input class="big" id="qv" inputmode="decimal" placeholder="R$ 0" aria-describedby="qp">
-      <div class="seg cur" id="qCur"></div>
-      <input id="qd" placeholder="Com o quê? (opcional)" aria-label="Com o quê" maxlength="80">
-      <div class="seg" id="qs"></div>
-      <p id="qp" class="s" aria-live="polite"></p>
-      <button class="go">Dividir</button>
-    </form>
+    <section id="hPush" class="new" hidden><p id="hPushP"></p><button class="go" id="hPushB">Ligar avisos</button></section>
     <section id="hNew" hidden></section>
-    <section id="hBal"></section>
+    <section id="hBal" class="sq"></section>
+    <section><h2>Adicionar</h2><div class="tiles" id="hAdd"></div></section>
     <section><h2>Hoje</h2><div id="hToday"></div></section>
+    <section id="hPayBox"><h2>Contas a pagar</h2><div id="hPay"></div></section>
+    <section id="hFx"><h2>Cotação do dia</h2><div id="fx" hidden></div></section>
+    <button class="line" id="howB">Como usar o app</button>
   </div>
 </div>
 
 <div id="v-casa" hidden>
-  <div class="top"><h1>Contas</h1><div class="seg subnav"></div></div>
-  <div class="sea"><section id="cBal"></section><section id="cList"></section></div>
+  <div class="top"><h1>Contas</h1><div class="subnav"></div><p class="why">O que cada um pagou pela casa e quem deve pra quem.</p></div>
+  <div class="sea"><section id="cBal" class="sq"></section><button class="go add" data-sheet="qf">Adicionar gasto</button><section id="cList"></section></div>
 </div>
 
 <div id="v-minhas" hidden>
-  <div class="top"><h1>Contas</h1><div class="seg subnav"></div></div>
+  <div class="top"><h1>Contas</h1><div class="subnav"></div><p class="why">Seus gastos do mês. Só você vê esta tela.</p></div>
   <div class="sea">
-    <section><div class="mo"><button id="mPrev" aria-label="Mês anterior">‹</button><h2 id="mName"></h2><button id="mNext" aria-label="Próximo mês">›</button></div>
+    <section><div class="mo"><button id="mPrev" aria-label="Mês anterior">←</button><h2 id="mName"></h2><button id="mNext" aria-label="Próximo mês">→</button></div>
     <div id="mSum"></div></section>
-    <form class="sq" id="sf" autocomplete="off"><h2>Gasto só meu</h2>
-      <div class="row2"><input id="sv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor"><input id="sd" placeholder="Com o quê?" aria-label="Com o quê" maxlength="80"></div><div class="seg cur" id="sCur"></div><button class="go">Adicionar</button></form>
-    <button class="line" id="mPays">Ver pagamentos do mês</button>
+    <button class="go add" data-sheet="sf">Adicionar gasto só meu</button>
     <section><h2>Gastos do mês</h2><div id="mSpend"></div></section>
     <section id="mBank" hidden></section>
     <section id="mYear" hidden></section>
     <section id="mPlan" hidden></section>
-    <p class="s">Esta aba é só sua: a outra pessoa não vê estes gastos quando abre o app.</p>
   </div>
 </div>
 
 <div id="v-pagamentos" hidden>
-  <div class="top"><h1>Contas</h1><div class="seg subnav"></div></div>
+  <div class="top"><h1>Contas</h1><div class="subnav"></div><p class="why">Contas e assinaturas que voltam todo mês.</p></div>
   <div class="sea">
-    <section><div class="mo"><button id="yPrev" aria-label="Mês anterior">‹</button><h2 id="yName"></h2><button id="yNext" aria-label="Próximo mês">›</button></div>
+    <section><div class="mo"><button id="yPrev" aria-label="Mês anterior">←</button><h2 id="yName"></h2><button id="yNext" aria-label="Próximo mês">→</button></div>
     <div id="ySum"></div></section>
+    <button class="go add" data-sheet="bf">Adicionar conta</button>
     <section><h2>A pagar</h2><div id="yDue"></div></section>
     <section id="yPaidBox"><h2>Já pagas</h2><div id="yPaid"></div></section>
-    <form class="sq" id="bf" autocomplete="off"><h2>Nova conta de todo mês</h2>
-      <input id="bn" placeholder="Nome (ex.: internet)" aria-label="Nome da conta" maxlength="60"><div class="row2"><input id="bv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor da conta"><input id="bd" inputmode="numeric" placeholder="Vence dia" aria-label="Dia do vencimento" maxlength="2"></div><div class="seg cur" id="bCur"></div>
-      <div class="seg" id="bWho"></div><p class="s" id="bWhoP" aria-live="polite"></p><button class="go">Adicionar</button></form>
   </div>
 </div>
 
 <div id="v-economias" hidden>
-  <div class="top"><h1>Contas</h1><div class="seg subnav"></div></div>
+  <div class="top"><h1>Contas</h1><div class="subnav"></div><p class="why">O dinheiro que vocês dois estão guardando.</p></div>
   <div class="sea">
     <section id="vSum"></section>
-    <form class="sq" id="vf" autocomplete="off"><h2>Minhas economias</h2><div class="seg" id="vKind"></div><input class="big" id="vv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor"><div class="seg cur" id="vCur"></div><input id="vn" placeholder="Pra quê? (opcional)" aria-label="Pra quê" maxlength="80"><button class="go">Adicionar</button></form>
+    <button class="go add" data-sheet="vf">Guardar ou tirar</button>
     <section id="vList"></section>
   </div>
 </div>
 
 <div id="v-mercado" hidden>
-  <div class="top"><h1>Listas</h1><div class="seg subnav"></div></div>
+  <div class="top"><h1>Listas</h1><div class="subnav"></div><p class="why">O que falta em casa. Os dois veem a mesma lista.</p></div>
   <div class="sea">
     <form id="gf" autocomplete="off" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="gn" placeholder="Leite, ovos, sabão" aria-label="O que falta" maxlength="300"><button class="go" style="width:auto">Adicionar</button></form>
     <section id="gEst" hidden></section>
@@ -186,30 +190,65 @@ dialog form,dialog .f{display:grid;gap:12px}
 </div>
 
 <div id="v-precos" hidden>
-  <div class="top"><h1>Listas</h1><div class="seg subnav"></div></div>
+  <div class="top"><h1>Listas</h1><div class="subnav"></div><p class="why">Quanto cada coisa custa, em pesos.</p></div>
   <div class="sea">
     <section><form><input id="ps" type="search" placeholder="Procurar produto" aria-label="Procurar produto"></form>
-    <p class="s">Preços em pesos uruguaios, convertidos pela cotação do app. Os marcados SIPC são os que os supermercados declaram ao governo do Uruguai (fim de 2026). Digite por cima o preço do mercado de vocês.</p>
+    <p class="s">Mude o número se no mercado de vocês for diferente. O carrinho manda o produto pra lista.</p><details><summary class="s">De onde vêm estes preços?</summary><p class="s">Os marcados SIPC são os que os supermercados declaram ao governo do Uruguai (fim de 2026). Os outros são estimativas. A conversão usa a cotação do app.</p></details>
     <div id="mkL" class="list"></div></section>
-    <form class="sq" id="nf" autocomplete="off"><h2>Outro produto</h2><div class="row2"><input id="nn" placeholder="Produto" aria-label="Produto" maxlength="60"><input id="nv" inputmode="decimal" placeholder="Pesos" aria-label="Preço em pesos"></div><button class="go">Adicionar</button></form>
+    <button class="line add" data-sheet="nf">Adicionar outro produto</button>
   </div>
 </div>
 
 <div id="v-desejos" hidden>
-  <div class="top"><h1>Listas</h1><div class="seg subnav"></div></div>
+  <div class="top"><h1>Listas</h1><div class="subnav"></div><p class="why">O que cada um quer, e o que falta pra casa.</p></div>
   <div class="sea">
     <div class="seg" id="wTabs"></div>
+    <button id="wAdd" class="go add" data-sheet="wf">Adicionar desejo</button>
     <section id="wList"></section>
-    <form class="sq" id="wf" autocomplete="off"><h2 id="wfT"></h2><input id="wn" placeholder="O que é?" aria-label="O que é" maxlength="100"><input id="wu" inputmode="url" placeholder="Link (opcional)" aria-label="Link" maxlength="1500"><div class="row2"><input id="wp" inputmode="decimal" placeholder="Preço" aria-label="Preço"><input id="wo" placeholder="Cor, tamanho…" aria-label="Detalhes" maxlength="120"></div><div class="seg cur" id="wCur"></div><button class="go">Adicionar desejo</button></form>
   </div>
 </div>
 
 <div id="v-comida" hidden>
-  <div class="top"><h1>Refeições</h1></div>
+  <div class="top"><h1>Refeições</h1><p class="why">Um cardápio que cabe no que vocês podem gastar.</p></div>
   <div class="sea">
+    <section id="pNone"></section>
     <section id="pOut"></section>
-    <form class="sq" id="pf" autocomplete="off">
-      <h2>Montar cardápio</h2>
+    <button id="pAdd" class="go add" data-sheet="pf">Montar cardápio</button>
+  </div>
+</div>
+
+<div id="v-agenda" hidden>
+  <div class="top"><h1>Agenda</h1><p class="why">Tarefas de vocês dois. Toque num dia pra ver.</p></div>
+  <div class="sea">
+    <section><div class="mo"><button id="aPrev" aria-label="Mês anterior">←</button><h2 id="aName"></h2><button id="aNext" aria-label="Próximo mês">→</button></div><div class="cal" id="aCal"></div></section>
+    <section><h2 id="aDay"></h2><div id="aList"></div></section>
+    <button class="go add" data-sheet="tf">Adicionar tarefa</button>
+    <section><h2>Próximos dias</h2><div id="aNextL"></div></section>
+  </div>
+</div>
+</main>
+<nav aria-label="Partes do app"><div id="navs"></div></nav>
+</div>
+
+<dialog class="sheet" id="dl-qf" aria-labelledby="qfT"><form class="sq" id="qf" autocomplete="off"><div class="sh"><h2 id="qfT">Gasto da casa</h2><button type="button" class="x" aria-label="Fechar" data-close>×</button></div>
+      <label for="qv">Quanto você pagou?</label>
+      <input class="big" id="qv" inputmode="decimal" placeholder="R$ 0" aria-describedby="qp">
+      <div class="seg cur" id="qCur"></div>
+      <input id="qd" placeholder="Com o quê? (opcional)" aria-label="Com o quê" maxlength="80">
+      <div class="seg" id="qs"></div>
+      <p id="qp" class="s" aria-live="polite"></p>
+      <button class="go">Adicionar</button>
+    </form></dialog>
+<dialog class="sheet" id="dl-sf" aria-labelledby="sfT"><form class="sq" id="sf" autocomplete="off"><div class="sh"><h2 id="sfT">Gasto só meu</h2><button type="button" class="x" aria-label="Fechar" data-close>×</button></div>
+      <div class="row2"><input id="sv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor"><input id="sd" placeholder="Com o quê?" aria-label="Com o quê" maxlength="80"></div><div class="seg cur" id="sCur"></div><button class="go">Adicionar</button></form></dialog>
+<dialog class="sheet" id="dl-bf" aria-labelledby="bfT"><form class="sq" id="bf" autocomplete="off"><div class="sh"><h2 id="bfT">Conta de todo mês</h2><button type="button" class="x" aria-label="Fechar" data-close>×</button></div>
+      <input id="bn" placeholder="Nome (ex.: internet)" aria-label="Nome da conta" maxlength="60"><div class="row2"><input id="bv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor da conta"><input id="bd" inputmode="numeric" placeholder="Vence dia" aria-label="Dia do vencimento" maxlength="2"></div><div class="seg cur" id="bCur"></div>
+      <div class="seg" id="bWho"></div><p class="s" id="bWhoP" aria-live="polite"></p><button class="go">Adicionar</button></form></dialog>
+<dialog class="sheet" id="dl-vf" aria-labelledby="vfT"><form class="sq" id="vf" autocomplete="off"><div class="sh"><h2 id="vfT">Economias</h2><button type="button" class="x" aria-label="Fechar" data-close>×</button></div><div class="seg" id="vKind"></div><input class="big" id="vv" inputmode="decimal" placeholder="R$ 0" aria-label="Valor"><div class="seg cur" id="vCur"></div><input id="vn" placeholder="Pra quê? (opcional)" aria-label="Pra quê" maxlength="80"><button class="go">Adicionar</button></form></dialog>
+<dialog class="sheet" id="dl-nf" aria-labelledby="nfT"><form class="sq" id="nf" autocomplete="off"><div class="sh"><h2 id="nfT">Outro produto</h2><button type="button" class="x" aria-label="Fechar" data-close>×</button></div><div class="row2"><input id="nn" placeholder="Produto" aria-label="Produto" maxlength="60"><input id="nv" inputmode="decimal" placeholder="Pesos" aria-label="Preço em pesos"></div><button class="go">Adicionar</button></form></dialog>
+<dialog class="sheet" id="dl-wf" aria-labelledby="wfT"><form class="sq" id="wf" autocomplete="off"><div class="sh"><h2 id="wfT">Desejo</h2><button type="button" class="x" aria-label="Fechar" data-close>×</button></div><input id="wn" placeholder="O que é?" aria-label="O que é" maxlength="100"><input id="wu" inputmode="url" placeholder="Link (opcional)" aria-label="Link" maxlength="1500"><div class="row2"><input id="wp" inputmode="decimal" placeholder="Preço" aria-label="Preço"><input id="wo" placeholder="Cor, tamanho…" aria-label="Detalhes" maxlength="120"></div><div class="seg cur" id="wCur"></div><button class="go">Adicionar desejo</button></form></dialog>
+<dialog class="sheet" id="dl-pf" aria-labelledby="pfT"><form class="sq" id="pf" autocomplete="off"><div class="sh"><h2 id="pfT">Montar cardápio</h2><button type="button" class="x" aria-label="Fechar" data-close>×</button></div>
+      
       <label for="pb">Quanto dá pra gastar</label><input class="big" id="pb" inputmode="decimal" placeholder="R$ 0"><div class="seg cur" id="pCur"></div>
       <div class="seg" id="pDays"></div>
       <h3>Refeições</h3><div class="seg" id="pMeals"></div>
@@ -218,23 +257,8 @@ dialog form,dialog .f{display:grid;gap:12px}
       <h3>Preparo</h3><div class="seg" id="pEquip"></div>
       <button class="go">Gerar cardápio</button>
       <button type="button" class="txt" id="pPrice">Escolher ingredientes</button>
-    </form>
-  </div>
-</div>
-
-<div id="v-agenda" hidden>
-  <div class="top"><h1>Agenda</h1></div>
-  <div class="sea">
-    <section><div class="mo"><button id="aPrev" aria-label="Mês anterior">‹</button><h2 id="aName"></h2><button id="aNext" aria-label="Próximo mês">›</button></div><div class="cal" id="aCal"></div></section>
-    <section><h2 id="aDay"></h2><div id="aList"></div></section>
-    <form class="sq" id="tf" autocomplete="off"><h2>Pedir uma coisa</h2><input id="tn" placeholder="Levar documento" aria-label="O que fazer" maxlength="140"><div class="seg" id="tWho"></div><div class="row2"><label for="td">Dia<input id="td" type="date"></label><label for="th">Hora (opcional)<input id="th" type="time"></label></div><button class="go">Adicionar na agenda</button></form>
-    <section><h2>Próximos dias</h2><div id="aNextL"></div></section>
-  </div>
-</div>
-</main>
-<nav aria-label="Partes do app"><div id="navs"></div></nav>
-</div>
-
+    </form></dialog>
+<dialog class="sheet" id="dl-tf" aria-labelledby="tfT"><form class="sq" id="tf" autocomplete="off"><div class="sh"><h2 id="tfT">Nova tarefa</h2><button type="button" class="x" aria-label="Fechar" data-close>×</button></div><input id="tn" placeholder="Levar documento" aria-label="O que fazer" maxlength="140"><div class="seg" id="tWho"></div><div class="row2"><label for="td">Dia<input id="td" type="date"></label><label for="th">Hora (opcional)<input id="th" type="time"></label></div><button class="go">Adicionar na agenda</button></form></dialog>
 <dialog id="dx" aria-labelledby="dxT"><form id="xf" autocomplete="off"><h2 id="dxT">Editar</h2>
   <label for="xv">Valor<input id="xv" inputmode="decimal"></label><div class="seg cur" id="xCur"></div><label for="xd">Com o quê<input id="xd" maxlength="80"></label>
   <label for="xt">Dia<input id="xt" type="date"></label><div id="xShared" class="f"><h3>Quem pagou</h3><div class="seg" id="xBy"></div><h3>Divisão</h3><div class="seg" id="xSp"></div></div>
@@ -250,12 +274,13 @@ dialog form,dialog .f{display:grid;gap:12px}
   <button class="txt" data-close>Agora não</button></div></dialog>
 <dialog id="dq" aria-labelledby="dqT"><div class="f"><h2 id="dqT">Converter</h2><input id="cv" inputmode="decimal" placeholder="R$ 1" aria-label="Valor pra converter"><div class="seg cur" id="cCur"></div><div id="cOut"></div>
   <form id="rf" autocomplete="off"><h3>Usar outra cotação</h3><p class="s">Se vocês trocam dinheiro por um valor diferente, coloque aqui.</p><div class="row2"><label for="ra">1 real em pesos<input id="ra" inputmode="decimal"></label><label for="ru">1 dólar em reais<input id="ru" inputmode="decimal"></label></div><button class="go">Salvar</button><button type="button" class="txt" id="rDay">Voltar pra cotação do dia</button></form><button class="line" data-close>Fechar</button></div></dialog>
-<div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
+<dialog id="dh" aria-labelledby="dhT"><div class="f"><h2 id="dhT">Como usar</h2><div id="dhL" class="list"></div><button class="go" data-close>Entendi</button></div></dialog>
+<div id="toast" role="status" popover="manual" hidden><span></span><button hidden>Desfazer</button></div>
 
 <script src="supabase.js"></script>
 <script src="config.js"></script>
 <script src="nuvem.js?v=3"></script>
 <script src="food.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
