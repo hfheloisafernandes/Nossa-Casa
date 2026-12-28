@@ -182,6 +182,7 @@ function drawWishes() {
     let link; try { const u = new URL(w.url); if (u.protocol === 'https:') link = u } catch { }
     const gift = S.gifts.some(g => g.id === w.id);
     return h('div', { class: 'it' + (w.got ? ' off' : '') }, h('span', { class: 'g' }, h('b', {}, w.name), h('span', { class: 's' }, [w.c && (original(w) ? original(w) + ' (' + money(toBRL(w.v, w.cur)) + ')' : money(w.c)), w.note].filter(Boolean).join(', ')),
+      !w.got && w.promo?.pct > 0 && h('b', { class: 's' }, `Em promoção: −${w.promo.pct}%, ` + (w.v ? amt(Math.round(w.v * (100 - w.promo.pct) / 100), w.cur || 'BRL') : amt(w.promo.por, CUR[w.promo.cur] ? w.promo.cur : 'UYU'))),
       link && h('div', { class: 's' }, h('a', { href: link.href, target: '_blank', rel: 'noopener' }, link.hostname.replace(/^www\./, '')))),
       theirs ? !w.got && h('button', { id: 'w-' + w.id, class: gift ? 'go' : 'line', style: 'width:auto;flex:none', 'aria-pressed': String(gift), onclick: () => save(() => gift ? mine('gifts').doc(w.id).delete() : mine('gifts').doc(w.id).set({ at: Date.now() }), gift ? 'Desmarcado.' : 'Guardado em segredo.') }, gift ? 'Vou dar ✓' : 'Vou dar')
         : [h('button', { id: 'w-' + w.id, class: 'line', style: 'flex:none', onclick: () => save(() => col.doc(w.id).update({ got: !w.got })) }, w.got ? 'Voltar' : 'Já tenho'), h('button', { class: 'x', 'aria-label': 'Tirar ' + w.name, onclick: () => remove(col, w, 'Tirei da lista.') }, '×')]);
