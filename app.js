@@ -157,20 +157,26 @@ function drawMine() {
   drawBank(m);
 }
 // Extrato do banco, um documento por ano: lanc = [dia, nome, centavos, tipo]. Fica fora da soma de cima, pra não contar duas vezes.
+// Com o campo opcional grupos = [{ nome, tipos: [[tipo, rótulo]] }], os gastos aparecem em seções; aí só o tipo 'ent' conta como entrada, e o que não está em nenhum grupo (fora = [[tipo, rótulo]]) não conta como gasto.
 const BANK = { ent: 'Recebido de outras pessoas', eu: 'Da minha outra conta', par: 'Entre nós dois', conv: 'Trocado pra gastar em peso e dólar', ass: 'Assinaturas e apps', cel: 'Celular', env: 'Outros pagamentos' };
 function drawBank(m) {
   const x = S.extrato.find(e => e.id === m.slice(0, 4)); for (const i of ['mBank', 'mYear', 'mPlan']) $(i).hidden = !x; if (!x) return;
-  const of = k => x.lanc.filter(l => l[0].startsWith(k)), sum = l => l.reduce((t, i) => t + i[2], 0), inn = l => sum(l.filter(i => i[2] > 0 && i[3] !== 'conv' && i[3] !== 'ass')), l = of(m), got = inn(l), left = sum(l);
+  const of = k => x.lanc.filter(l => l[0].startsWith(k)), sum = l => l.reduce((t, i) => t + i[2], 0), G = x.grupos, kinds = G && new Set(G.flatMap(g => g.tipos.map(t => t[0]))), l = of(m);
+  const inn = l => sum(l.filter(i => G ? i[3] === 'ent' : i[2] > 0 && i[3] !== 'conv' && i[3] !== 'ass')), out = l => G ? -sum(l.filter(i => kinds.has(i[3]))) : inn(l) - sum(l);
   const row = (a, b, c) => h('div', { class: 'it' }, h('span', { class: 'g' }, h('b', {}, a), b && h('span', { class: 's' }, b)), h('span', { class: 'v' }, c)), sign = c => (c > 0 ? '+ ' : c < 0 ? '− ' : '') + money(Math.abs(c));
+  const lines = (l, ts, f) => ts.map(k => [k[1], sum(l.filter(i => i[3] === k[0])), l.filter(i => i[3] === k[0]).length]).filter(t => t[2]).map(t => row(t[0], t[2] === 1 ? '1 vez' : t[2] + ' vezes', f(t[1])));
+  const groups = l => { const all = out(l) || 1; return G.map(g => { const v = -sum(l.filter(i => g.tipos.some(t => t[0] === i[3]))); return v ? [h('h3', { style: 'margin-top:18px' }, `${g.nome}: ${money(v)} (${Math.round(v / all * 100)}%)`), h('div', { class: 'list' }, lines(l, g.tipos, c => c > 0 ? sign(c) : money(-c)))] : null }) };
+  const aside = l => { const r = lines(l, x.fora || [], sign); return r.length ? [h('h3', { style: 'margin-top:18px' }, 'Fora da conta de gastos'), h('div', { class: 'list' }, r)] : null };
   const open = $('mBank').querySelector('details')?.open, det = x.peso?.[m];
-  paint('mBank', h('h2', {}, 'Extrato da ' + x.banco), l.length ? h('div', {}, h('div', { class: 'list' }, row('Entrou', '', money(got)), row('Saiu', '', money(got - left))),
-    h('h3', { style: 'margin-top:18px' }, 'Por tipo'), h('div', { class: 'list' }, Object.keys(BANK).map(k => [BANK[k], sum(l.filter(i => i[3] === k)), l.filter(i => i[3] === k).length]).filter(t => t[2]).map(t => row(t[0], t[2] === 1 ? '1 vez' : t[2] + ' vezes', sign(t[1])))),
+  paint('mBank', h('h2', {}, 'Extrato da ' + x.banco), l.length ? h('div', {}, h('div', { class: 'list' }, row('Entrou', '', money(inn(l))), row(G ? 'Gastou' : 'Saiu', '', money(out(l)))),
+    G ? [groups(l), aside(l)].flat(9) : [h('h3', { style: 'margin-top:18px' }, 'Por tipo'), h('div', { class: 'list' }, lines(l, Object.entries(BANK), sign))],
     det && [h('h3', { style: 'margin-top:18px' }, 'No que foram os pesos'), h('div', { class: 'list' }, det.map(t => row(t[0], t[2] === 1 ? '1 vez' : t[2] + ' vezes', money(t[1]))))],
     h('details', { style: 'margin-top:14px', open: open || null }, h('summary', {}, 'Ver as ' + l.length + ' movimentações'), h('div', { class: 'list' }, l.map(i => row(i[1], shortDay(i[0]), sign(i[2])))))) : h('p', { class: 'none' }, 'Sem movimentações neste mês.'));
-  const ms = Array.from({ length: 12 }, (_, i) => x.id + '-' + String(i + 1).padStart(2, '0')).map(k => { const a = inn(of(k)); return [k, a, a - sum(of(k))] }), top = Math.max(1, ...ms.flatMap(a => [a[1], a[2]]));
-  paint('mYear', h('h2', {}, 'O ano de ' + x.id), h('p', { class: 's' }, `Entrou ${money(ms.reduce((t, a) => t + a[1], 0))} e saiu ${money(ms.reduce((t, a) => t + a[2], 0))}.`),
-    h('div', { class: 'key', style: 'margin:10px 0' }, [['#8c6b70', 'Entrou'], ['#421115', 'Saiu']].map(k => h('div', {}, h('i', { style: 'background:' + k[0] }), h('span', {}, k[1])))),
-    h('div', { class: 'ano' }, ms.map(a => h('button', { 'aria-label': `${monthName(a[0])}: entrou ${money(a[1])}, saiu ${money(a[2])}`, 'aria-pressed': String(a[0] === m), onclick: () => { ui.month = a[0]; draw() } }, h('span', { class: 'bs' }, h('i', { style: `height:${a[1] / top * 100}%;background:#8c6b70` }), h('i', { style: `height:${a[2] / top * 100}%;background:#421115` })), monthName(a[0]).slice(0, 3)))),
+  const ms = Array.from({ length: 12 }, (_, i) => x.id + '-' + String(i + 1).padStart(2, '0')).map(k => { return [k, inn(of(k)), out(of(k))] }), top = Math.max(1, ...ms.flatMap(a => [a[1], a[2]]));
+  paint('mYear', h('h2', {}, 'O ano de ' + x.id), h('p', { class: 's' }, `Entrou ${money(ms.reduce((t, a) => t + a[1], 0))} e ${G ? 'você gastou' : 'saiu'} ${money(ms.reduce((t, a) => t + a[2], 0))}.`),
+    h('div', { class: 'key', style: 'margin:10px 0' }, [['#8c6b70', 'Entrou'], ['#421115', G ? 'Gastou' : 'Saiu']].map(k => h('div', {}, h('i', { style: 'background:' + k[0] }), h('span', {}, k[1])))),
+    h('div', { class: 'ano' }, ms.map(a => h('button', { 'aria-label': `${monthName(a[0])}: entrou ${money(a[1])}, ${G ? 'gastou' : 'saiu'} ${money(a[2])}`, 'aria-pressed': String(a[0] === m), onclick: () => { ui.month = a[0]; draw() } }, h('span', { class: 'bs' }, h('i', { style: `height:${a[1] / top * 100}%;background:#8c6b70` }), h('i', { style: `height:${a[2] / top * 100}%;background:#421115` })), monthName(a[0]).slice(0, 3)))),
+    G && [groups(x.lanc), aside(x.lanc)].flat(9), x.notas?.length > 0 && G && h('h3', { style: 'margin-top:18px' }, 'Onde dá pra economizar'),
     (x.notas || []).map(n => h('p', { style: 'margin-top:10px' }, n)));
   const p = x.plano; $('mPlan').hidden = !p; if (p) paint('mPlan', h('h2', {}, 'Como separar o dinheiro'), h('p', { class: 's' }, `Pra um mês de ${money(p.base)}. Se entrar mais ou menos, vale a porcentagem.`),
     h('div', { class: 'list' }, p.partes.map(t => row(t[0], t[2], t[1] + '% · ' + money(Math.round(p.base * t[1] / 100))))));
