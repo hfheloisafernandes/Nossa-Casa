@@ -450,6 +450,7 @@ const say = m => { $('warn').textContent = m; $('warn').hidden = !m; if (!starte
   }, () => say('Sem conexão. O que aparece pode estar desatualizado.'), () => say(''));
   for (const k of ['people', 'expenses', 'groceries', 'wishes', 'tasks', 'meals', 'prices', 'rates', 'savings', 'contacts']) sub(k, db.collection(k));
   for (const k of ['spend', 'bills', 'gifts', 'extrato']) sub(k, mine(k));
+  offerLoud();
   let last = iso(); setInterval(() => { if (iso() !== last) { last = iso(); draw() } }, 60000);
 })();
 }

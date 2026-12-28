@@ -41,8 +41,8 @@ main{max-width:712px;margin:auto}
 .sea{margin:0 12px;padding:20px 16px 28px;display:grid;gap:28px;align-content:start;min-height:52vh}
 .sea>section{display:grid;gap:12px}
 .sq{background:var(--ink);color:var(--pale);padding:18px 16px 16px;display:grid;gap:12px}
-#v-inicio .sea{margin-top:112px;padding-top:0}
-#v-inicio .sq{margin:-112px auto 0;width:min(100%,420px)}
+#v-inicio .sea{padding-top:0}
+#v-inicio .sq{margin:0 auto;width:min(100%,420px)}
 .sq input:not(.big){background:none;color:var(--pale);box-shadow:inset 0 0 0 2px var(--pale);color-scheme:dark}.sq input:not(.big)::placeholder{color:rgba(225,225,189,.75)}
 .sq .big{background:none;border-bottom:3px solid var(--pale);color:var(--pale);font-size:58px;font-weight:700;letter-spacing:-.04em;line-height:1;padding:0 0 4px;min-height:68px}
 .sq .big::placeholder{color:rgba(225,225,189,.6)}
@@ -116,6 +116,7 @@ dialog form,dialog .f{display:grid;gap:12px}
 <div id="v-inicio">
   <div class="top"><h1 id="hi"></h1><p id="today"></p><div id="fx" hidden></div></div>
   <div class="sea">
+    <section id="hPush" hidden><p id="hPushP" style="margin-bottom:10px">Quer que este celular avise quando a outra pessoa adicionar alguma coisa?</p><button class="go" id="hPushB">Ligar avisos</button></section>
     <form class="sq" id="qf" autocomplete="off">
       <label for="qv">Paguei</label>
       <input class="big" id="qv" inputmode="decimal" placeholder="R$ 0" aria-describedby="qp">
@@ -127,7 +128,6 @@ dialog form,dialog .f{display:grid;gap:12px}
     </form>
     <section id="hNew" hidden></section>
     <section id="hBal"></section>
-    <section id="hPush" hidden><p id="hPushP" style="margin-bottom:10px">Quer que este celular avise quando a outra pessoa adicionar alguma coisa?</p><button class="go" id="hPushB">Ligar avisos</button></section>
     <section><h2>Hoje</h2><div id="hToday"></div></section>
   </div>
 </div>
