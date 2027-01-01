@@ -117,11 +117,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;displa
 .sea>.sq{padding:20px 18px 18px}
 @media(min-width:620px){.sea{padding:28px 28px 36px}}
 .pr label{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px}.pr .x{display:grid;place-content:center}
+.pw{position:relative}.pw input{padding-right:96px}.eye{position:absolute;right:0;bottom:0;height:48px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
 <div id="gate"><h1><svg class="logo" viewBox="165.5 206.5 181.9 205.0" role="img" aria-label="Casa"><g fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M176 392C173 350 172 316 174 290C200 262 229 236 257 214C286 236 314 260 338 286C341 320 340 352 337 384C306 386 262 385 228 386C226 352 232 316 256 315C282 315 285 356 283 404"/></g></svg></h1><p id="gmsg" role="status">Abrindo…</p><div class="seg" id="gwho" role="group" aria-label="Escolha a pessoa" hidden><button id="gh"></button><button id="gc"></button></div>
-<form id="lf" hidden><label for="le">E-mail<input id="le" type="email" autocomplete="username" required></label><label for="lp">Senha<input id="lp" type="password" autocomplete="current-password" required></label><p id="lm" role="alert"></p><button class="go">Entrar</button></form></div>
+<form id="lf" hidden><label for="le">E-mail<input id="le" type="email" autocomplete="username" required></label><div class="pw"><label for="lp">Senha<input id="lp" type="password" autocomplete="current-password" required></label><button type="button" class="eye" data-eye="lp" aria-controls="lp">Mostrar</button></div><p id="lm" role="alert"></p><button class="go">Entrar</button></form></div>
 
 <div id="app" hidden>
 <div class="bar"><span><button id="back" aria-label="Voltar pra escolher a pessoa">←</button><button id="meBtn"></button></span></div>
@@ -266,7 +267,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;displa
 <dialog id="dp" aria-labelledby="dpT"><div class="f"><h2 id="dpT">Ingredientes</h2><p class="s">Desmarque o que vocês não comem. Os preços ficam em Listas, na aba Preços.</p><div id="dpL"></div><button class="go" data-close>Pronto</button></div></dialog>
 <dialog id="dm" aria-labelledby="dmT"><form id="mf" autocomplete="off"><h2 id="dmT"></h2><label for="mz">Seu WhatsApp<input id="mz" inputmode="tel" placeholder="+598 ou +55"></label><label for="me2">Seu e-mail do Google Agenda<input id="me2" type="email" placeholder="voce@gmail.com"></label><p class="s">Servem pra outra pessoa te mandar os lembretes. Vocês dois conseguem ver.</p><button class="go">Salvar</button></form>
   <div class="f" style="margin-top:24px"><h3>Avisos</h3><p class="s" id="mPushP"></p><button class="line" id="mPush"></button></div>
-  <form id="kf" style="margin-top:24px"><h3>Trocar senha</h3><input id="kp" type="password" autocomplete="new-password" aria-label="Senha nova" placeholder="Senha nova"><button class="line">Trocar</button></form>
+  <form id="kf" style="margin-top:24px"><h3>Trocar senha</h3><div class="pw"><input id="kp" type="password" autocomplete="new-password" aria-label="Senha nova" placeholder="Senha nova"><button type="button" class="eye" data-eye="kp" aria-controls="kp">Mostrar</button></div><button class="line">Trocar</button></form>
   <div class="row2" style="margin-top:24px"><button class="line" id="mOut">Sair da conta</button><button class="line" data-close>Fechar</button></div></dialog>
 <dialog id="dw" aria-labelledby="dwT"><div class="f"><h2 id="dwT"></h2><p id="dwM"></p>
   <a class="go btn" id="dwL" target="_blank" rel="noopener" href="https://wa.me/">Enviar no WhatsApp</a>
@@ -281,6 +282,6 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;displa
 <script src="config.js"></script>
 <script src="nuvem.js?v=3"></script>
 <script src="food.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

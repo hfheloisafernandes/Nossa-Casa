@@ -481,6 +481,12 @@ form('zf', async () => { const n = phone($('zn').value); if (!n) return need('zn
 document.querySelectorAll('[data-sheet]').forEach(b => b.onclick = () => sheet(b.dataset.sheet));
 document.querySelectorAll('.sheet').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close() }));
 $('howB').onclick = () => { paint('dhL', [['dois', 'Contas', 'Quem pagou, adiciona o valor. O app divide e mostra quem deve pra quem.'], ['mes', 'Pagamentos', 'Contas e assinaturas de todo mês. Pagou, é só marcar o quadradinho.'], ['carro', 'Listas', 'Mercado, preços e o que cada um quer.'], ['garfo', 'Refeições', 'Diga quanto dá pra gastar e o app monta o cardápio.'], ['tarefa', 'Agenda', 'Peça uma coisa pro outro com dia e hora.'], ['eu', 'Só minhas', 'Fica dentro de Contas. Ninguém além de você vê.']].map(([k, a, b]) => h('div', { class: 'it' }, box(k), h('span', { class: 'g' }, h('b', {}, a), h('span', { class: 's' }, b))))); $('dh').showModal(); $('dh').scrollTop = 0 };
+// Ver ou esconder a senha; ao enviar, ela volta a ficar escondida.
+document.querySelectorAll('[data-eye]').forEach(b => {
+  const i = $(b.dataset.eye), put = on => { i.type = on ? 'text' : 'password'; b.textContent = on ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-label', b.textContent + ' a senha') };
+  for (const k of ['autocapitalize', 'autocorrect', 'spellcheck']) i.setAttribute(k, k === 'spellcheck' ? 'false' : 'off');
+  put(false); b.onclick = () => put(i.type === 'password'); i.form.addEventListener('submit', () => put(false));
+});
 $('back').onclick = () => choose();
 $('td').value = iso(); if (!$('pb').value) $('pb').value = '150';
 
